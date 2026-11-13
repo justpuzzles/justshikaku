@@ -24,11 +24,15 @@ struct HintButton: View {
             advance()
         } label: {
             Label("Hint", systemImage: game.activeHint == nil ? "lightbulb" : "lightbulb.fill")
-                .labelStyle(.iconOnly)
+                .toolLabel()
                 .frame(minWidth: 44, minHeight: 44)
         }
         .buttonStyle(QuietButtonStyle())
         .accessibilityLabel(game.activeHint == nil ? "Hint" : "More of the hint")
+        #if os(macOS)
+        // Game › Hint (⇧⌘H) climbs the same ladder.
+        .focusedSceneValue(\.hintAction, BoardAction(enabled: !game.didWin, perform: advance))
+        #endif
     }
 
     private func advance() {
@@ -80,6 +84,7 @@ struct HintBanner: View {
                         .foregroundStyle(Theme.heri)
                         .frame(minWidth: 44, minHeight: 44)
                         .contentShape(Rectangle())
+                        .bareButton()
                     }
                     Button {
                         game.activeHint = nil
@@ -89,6 +94,7 @@ struct HintBanner: View {
                             .foregroundStyle(Theme.inkSoft)
                             .frame(minWidth: 44, minHeight: 44)
                     }
+                    .bareButton()
                     .accessibilityLabel("Dismiss hint")
                 }
             }

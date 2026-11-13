@@ -28,6 +28,7 @@ struct GameView: View {
             // docked to the bottom edge. It used to be top-aligned against a
             // 64pt cell cap, which left the lower 40% of every screen — and
             // every App Store screenshot — empty.
+            #if os(iOS)
             VStack(spacing: Layout.s4) {
                 header
                 Spacer(minLength: 0)
@@ -43,6 +44,31 @@ struct GameView: View {
                 footer
             }
             .padding(.top, Layout.s3)
+            #else
+            // A window, a television and a Vision Pro window are wider than
+            // tall: the room takes the full height and its talk sits beside
+            // it, so a hint never shrinks the board.
+            HStack(spacing: Layout.s6) {
+                RoomBoard(game: game)
+                VStack(alignment: .leading, spacing: Layout.s4) {
+                    header
+                    HintBanner(game: game)
+                        .animation(Motion.chrome, value: game.activeHint)
+                    Spacer(minLength: 0)
+                    #if os(tvOS) || os(macOS)
+                    inputGuide
+                    #endif
+                    footer
+                }
+                .frame(width: Metrics.isTelevision ? 560 : 320)
+                #if os(tvOS)
+                // The board's focus stops and these buttons are two regions:
+                // a right press off the board's last column lands here.
+                .focusSection()
+                #endif
+            }
+            .padding(Layout.s5)
+            #endif
             if game.didWin {
                 WinOverlay(game: game, wasRecord: wasRecord) {
                     dismiss()
@@ -53,6 +79,11 @@ struct GameView: View {
         .swipeBackDisabled()
         .modeGuide(mode)
         .navigationBarBackButtonHidden(game.didWin)
+        #if os(macOS)
+        // Edit › Undo Mat (⌘Z) takes back the last mat.
+        .focusedSceneValue(\.undoAction, BoardAction(enabled: game.canUndo && !game.didWin,
+                                                      perform: { game.undo() }))
+        #endif
         .task(id: game.didWin) {
             guard game.didWin else { return }
             progress.recordLastSolve(ProgressStore.LastSolve(
@@ -106,11 +137,11 @@ struct GameView: View {
     private var header: some View {
         HStack {
             Text(headerLabel)
-                .font(.subheadline.weight(.medium))
+                .font(Metrics.isTelevision ? .title3.weight(.medium) : .subheadline.weight(.medium))
                 .foregroundStyle(Theme.inkSoft)
             Spacer()
             Text(TimeFormatting.clock(game.elapsedSeconds))
-                .numberFont(17)
+                .numberFont(Metrics.isTelevision ? 30 : 17)
                 .foregroundStyle(Theme.inkSoft)
                 .monospacedDigit()
                 .accessibilityLabel("Elapsed \(TimeFormatting.spoken(game.elapsedSeconds))")
@@ -138,13 +169,34 @@ struct GameView: View {
         return "\(game.size.label) · \(game.difficulty.label)"
     }
 
+    #if os(tvOS) || os(macOS)
+    /// How a remote or a keyboard lays a mat, where the touch screens need
+    /// no words.
+    private var inputGuide: some View {
+        #if os(tvOS)
+        let text = game.pendingCorner == nil
+            ? "Select a corner of a room, then its opposite corner. Select a mat twice to lift it."
+            : "Move to the opposite corner and press Select. Back drops the corner."
+        #else
+        let text = game.pendingCorner == nil
+            ? "Drag from corner to corner, or click a mat to lift it. With the keyboard: arrows move, Return marks a corner, Delete lifts a mat."
+            : "Move to the opposite corner and press Return. Escape drops the corner."
+        #endif
+        return Text(text)
+            .font(.callout)
+            .foregroundStyle(Theme.inkSoft)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Layout.s4)
+    }
+    #endif
+
     private var footer: some View {
         HStack(spacing: Layout.s5) {
             Button {
                 game.undo()
             } label: {
                 Label("Undo", systemImage: "arrow.uturn.backward")
-                    .labelStyle(.iconOnly)
+                    .toolLabel()
                     .frame(minWidth: 44, minHeight: 44)
             }
             .buttonStyle(QuietButtonStyle())
@@ -192,15 +244,19 @@ private struct WinOverlay: View {
                     .font(.subheadline)
                     .foregroundStyle(Theme.inkSoft)
             }
+            // No share sheet on Apple TV.
+            #if !os(tvOS)
             if let day = game.dailyDay {
                 shareButton(day)
             }
+            #endif
             Spacer()
             Button("Done") { done() }
                 .buttonStyle(PrimaryButtonStyle())
                 .padding(.horizontal, Layout.s6)
                 .padding(.bottom, Layout.s6)
         }
+        .boardColumn()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Theme.floor.opacity(0.94).ignoresSafeArea())
         .onAppear {
@@ -223,9 +279,15 @@ private struct WinOverlay: View {
                                       streak: sharedStreak(day), weekSealed: weekSealed(day))
             let renderer = ImageRenderer(content: card)
             renderer.scale = 3
+            #if os(macOS)
+            if let image = renderer.nsImage {
+                shareImage = Image(nsImage: image)
+            }
+            #else
             if let image = renderer.uiImage {
                 shareImage = Image(uiImage: image)
             }
+            #endif
         }
     }
 
@@ -251,6 +313,7 @@ private struct WinOverlay: View {
                         streak: sharedStreak(day), weekSealed: weekSealed(day))
     }
 
+    #if !os(tvOS)
     @ViewBuilder
     private func shareButton(_ day: DayKey) -> some View {
         let text = shareText(day)
@@ -269,6 +332,7 @@ private struct WinOverlay: View {
         .buttonStyle(QuietButtonStyle())
         .accessibilityLabel("Share result")
     }
+    #endif
 
     private var stamp: some View {
         Text("済")

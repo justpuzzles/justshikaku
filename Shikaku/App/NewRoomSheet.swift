@@ -77,7 +77,7 @@ struct NewRoomSheet: View {
         } label: {
             HStack(spacing: 3) {
                 Text(candidate.label)
-                    .numberFont(15)
+                    .numberFont(Metrics.isTelevision ? 26 : 15)
                 if !available {
                     Image(systemName: "lock")
                         .font(.caption2)
@@ -87,6 +87,7 @@ struct NewRoomSheet: View {
             .background(chipFill(selected))
             .foregroundStyle(selected ? Theme.floor : Theme.ink)
         }
+        .chipButton()
         .accessibilityLabel("\(candidate.label)\(available ? "" : ", locked")")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
@@ -123,6 +124,7 @@ struct NewRoomSheet: View {
                 .background(chipFill(selected))
                 .foregroundStyle(selected ? Theme.floor : Theme.ink)
         }
+        .chipButton()
         .accessibilityLabel(tier.label)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }

@@ -58,7 +58,7 @@ struct LearnMenuView: View {
             }
         }
         .navigationTitle("Learn")
-        .scrollContentBackground(.hidden)
+        .groundListBackground()
         .background(Theme.floor)
     }
 

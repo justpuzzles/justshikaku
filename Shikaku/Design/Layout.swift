@@ -26,6 +26,12 @@ nonisolated enum Layout {
     static let controlRadius: CGFloat = 0
     static let cardRadius: CGFloat = 12
     static let sheetRadius: CGFloat = 16
+
+    /// A reading column's width. A television is read from across the room,
+    /// so its type is larger and the same column would wrap every line.
+    static func column(_ width: CGFloat) -> CGFloat {
+        Metrics.isTelevision ? width * 1.5 : width
+    }
 }
 
 nonisolated struct PrimaryButtonStyle: ButtonStyle {
@@ -37,6 +43,7 @@ nonisolated struct PrimaryButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(Theme.ink, in: Rectangle())
             .opacity(configuration.isPressed ? 0.85 : 1)
+            .focusLift()
     }
 }
 
@@ -53,6 +60,7 @@ nonisolated struct SecondaryButtonStyle: ButtonStyle {
                     .background(Theme.frame, in: Rectangle())
             )
             .opacity(configuration.isPressed ? 0.85 : 1)
+            .focusLift()
     }
 }
 
@@ -66,5 +74,6 @@ nonisolated struct QuietButtonStyle: ButtonStyle {
             .frame(minHeight: 44)
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.7 : 1)
+            .focusLift()
     }
 }

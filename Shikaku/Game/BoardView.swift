@@ -18,6 +18,22 @@ struct BoardView: View {
     /// into the border row/column instead of dying — border cells are the
     /// category's sore spot, and the frame is forgiving, not dead.
     var touchOutset: CGFloat = 0
+    /// False for a replay or a lesson that is talking: no focus stops, no
+    /// cursor, no keys.
+    var interactive = true
+
+    #if os(tvOS)
+    /// The remote has no pointer: one focus stop per cell, and focus is the
+    /// cursor.
+    @FocusState private var focused: Cell?
+    #endif
+    #if os(macOS)
+    /// The cell under the pointer (a light ring) and the keyboard's cursor.
+    @State private var hovered: Cell?
+    @State private var cursor: Cell?
+    #endif
+
+    private var live: Bool { interactive && !game.didWin }
 
     var body: some View {
         GeometryReader { proxy in
@@ -31,10 +47,41 @@ struct BoardView: View {
                     ArgumentOverlay(hint: hint, geo: geo, puzzle: game.puzzle)
                 }
             }
+            #if os(tvOS)
+            .overlay(alignment: .topLeading) { focusStops(geo: geo) }
+            #else
+            #if os(visionOS)
+            // Before the gesture, so a pinch-drag across these still lays a mat.
+            .overlay(alignment: .topLeading) { gazeStops(geo: geo) }
+            #endif
             .contentShape(Rectangle().inset(by: -touchOutset))
             .gesture(dragGesture(geo: geo))
+            #endif
+            #if os(macOS)
+            .onContinuousHover { phase in
+                switch phase {
+                case .active(let point): hovered = geo.cell(at: point)
+                case .ended: hovered = nil
+                }
+            }
+            .overlay(alignment: .topLeading) { pointerRings(geo: geo) }
+            .macBoardKeys { key in handle(key) }
+            #endif
         }
         .aspectRatio(1, contentMode: .fit)
+        #if os(tvOS)
+        .onAppear {
+            // Land on a real cell: a board that opens with nothing focused
+            // makes the first press seem to do nothing.
+            if live, focused == nil { focused = Cell(row: 0, col: 0) }
+        }
+        .onChange(of: focused) { _, cell in
+            if let cell { game.cornerCursor(at: cell) }
+        }
+        // Back drops a pending corner; with none, it leaves the screen as
+        // usual (a nil action lets the press through).
+        .onExitCommand(perform: game.pendingCorner == nil ? nil : { game.cancelCorner() })
+        #endif
         // The drawing is many positioned views; VoiceOver, Switch Control
         // and Voice Control get a plain grid of cells instead, each able to
         // place, remove and finish rectangles without a drag
@@ -43,6 +90,120 @@ struct BoardView: View {
         .accessibilityChildren { BoardCellsAccessibility(game: game) }
     }
 
+    #if os(tvOS)
+    /// One invisible focusable square per cell. Select is a corner (see
+    /// `ShikakuGame.pressCorner`). The ring is drawn twice, bone outside and
+    /// floor inside, so it shows on the bare floor and on a green mat.
+    private func focusStops(geo: BoardGeometry) -> some View {
+        let n = game.puzzle.size
+        // Laid out as a real grid, never `.offset`: the focus engine moves by
+        // layout frames, and offset stops all sit in the first cell's frame,
+        // so a right press from the last column never found the sidebar.
+        return VStack(spacing: 0) {
+            ForEach(0..<n, id: \.self) { row in
+                HStack(spacing: 0) {
+                    ForEach(0..<n, id: \.self) { col in
+                        focusStop(Cell(row: row, col: col), side: geo.cellSize)
+                    }
+                }
+            }
+        }
+        .padding(.leading, geo.origin.x)
+        .padding(.top, geo.origin.y)
+    }
+
+    private func focusStop(_ cell: Cell, side: CGFloat) -> some View {
+        Color.clear
+            .frame(width: side, height: side)
+            .overlay {
+                if focused == cell && live {
+                    ZStack {
+                        Rectangle().strokeBorder(Theme.ink, lineWidth: 6)
+                        Rectangle().strokeBorder(Theme.floor, lineWidth: 2).padding(6)
+                    }
+                }
+            }
+            .contentShape(Rectangle())
+            .focusable(live)
+            .focused($focused, equals: cell)
+            .onTapGesture { if live { game.pressCorner(cell) } }
+            .accessibilityHidden(true)
+    }
+    #endif
+
+    #if os(visionOS)
+    /// One gaze target per cell, so the cell under the eyes highlights. No
+    /// gesture of their own: the board's drag sees through them.
+    @ViewBuilder
+    private func gazeStops(geo: BoardGeometry) -> some View {
+        if live {
+            let n = game.puzzle.size
+            ForEach(0..<n * n, id: \.self) { i in
+                let frame = geo.rect(for: Cell(row: i / n, col: i % n))
+                Color.clear
+                    .frame(width: frame.width, height: frame.height)
+                    .contentShape(.hoverEffect, Rectangle())
+                    .hoverEffect(.highlight)
+                    .offset(x: frame.minX, y: frame.minY)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+    #endif
+
+    #if os(macOS)
+    /// A light ring under the pointer, a firm one on the keyboard's cursor.
+    @ViewBuilder
+    private func pointerRings(geo: BoardGeometry) -> some View {
+        if live {
+            ZStack(alignment: .topLeading) {
+                if let hovered, hovered != cursor {
+                    let f = geo.rect(for: hovered)
+                    Rectangle().strokeBorder(Theme.ink.opacity(0.35), lineWidth: 2)
+                        .frame(width: f.width, height: f.height)
+                        .offset(x: f.minX, y: f.minY)
+                }
+                if let cursor {
+                    let f = geo.rect(for: cursor)
+                    ZStack {
+                        Rectangle().strokeBorder(Theme.ink, lineWidth: 4)
+                        Rectangle().strokeBorder(Theme.floor, lineWidth: 1.5).padding(4)
+                    }
+                    .frame(width: f.width, height: f.height)
+                    .offset(x: f.minX, y: f.minY)
+                }
+            }
+            .allowsHitTesting(false)
+        }
+    }
+
+    /// Arrows move the cursor (and stretch a pending rectangle), Space or
+    /// Return set a corner, Delete lifts the mat under the cursor, Escape
+    /// drops the corner.
+    private func handle(_ key: BoardKey) -> Bool {
+        guard live else { return false }
+        let n = game.puzzle.size
+        switch key {
+        case .move(let dRow, let dCol):
+            let next = BoardKey.moved(cursor ?? hovered, dRow: dRow, dCol: dCol, size: n)
+            cursor = next
+            game.cornerCursor(at: next)
+        case .press:
+            guard let cell = cursor ?? hovered else { cursor = Cell(row: 0, col: 0); return true }
+            cursor = cell
+            game.pressCorner(cell)
+        case .remove:
+            guard let cell = cursor ?? hovered else { return false }
+            cursor = cell
+            _ = game.assistiveRemove(at: cell)
+        case .cancel:
+            return game.cancelCorner() != .nothing
+        }
+        return true
+    }
+    #endif
+
+    #if !os(tvOS)
     private func dragGesture(geo: BoardGeometry) -> some Gesture {
         DragGesture(minimumDistance: 0)
             .onChanged { value in
@@ -57,6 +218,7 @@ struct BoardView: View {
                 game.dragEnded()
             }
     }
+    #endif
 }
 
 // MARK: - Lattice

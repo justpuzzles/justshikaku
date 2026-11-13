@@ -19,7 +19,7 @@ struct PracticeMenuView: View {
             }
         }
         .navigationTitle("Practice")
-        .scrollContentBackground(.hidden)
+        .groundListBackground()
         .background(Theme.floor)
     }
 

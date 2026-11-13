@@ -98,7 +98,7 @@ struct ProofCard: View {
                 .padding(Layout.s4)
                 .homeCard()
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.tile)
         }
     }
 
@@ -127,13 +127,14 @@ struct ReplayView: View {
                 VStack(spacing: Layout.s4) {
                     header(solve)
                     Spacer(minLength: 0)
-                    RoomBoard(game: stagedGame(solve))
+                    RoomBoard(game: stagedGame(solve), interactive: false)
                         .allowsHitTesting(false)
                     Spacer(minLength: 0)
                     verdictRail
                     controls
                 }
                 .padding(.vertical, Layout.s4)
+                .boardColumn()
             } else {
                 Text("Finish a room and its replay appears here.")
                     .font(.subheadline)
@@ -142,7 +143,7 @@ struct ReplayView: View {
         }
         .navigationTitle("Your last room")
         .modeGuide(.proof)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .task {
             guard graded.isEmpty, let solve = progress.lastSolve else { return }
             self.solve = solve

@@ -42,10 +42,11 @@ struct DrillView: View {
                 }
             }
             .padding(.vertical, Layout.s4)
+            .boardColumn()
         }
         .navigationTitle("Drill")
         .modeGuide(.drill)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .swipeBackDisabled()
         .task {
             game.mastery = mastery

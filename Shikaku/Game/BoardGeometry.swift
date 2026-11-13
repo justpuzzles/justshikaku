@@ -27,7 +27,7 @@ nonisolated struct BoardGeometry: Equatable, Sendable {
     /// one distinctive thing on screen, so it fills the width it is given; the
     /// cap now only bites on iPad, where an unbounded board would stop reading
     /// as a room and start reading as a floor plan.
-    init(size: Int, container: CGSize, maxCellSize: CGFloat = 96) {
+    init(size: Int, container: CGSize, maxCellSize: CGFloat = Metrics.maxCellSize) {
         self.size = max(size, 1)
         let available = min(container.width, container.height)
         let fitted = (available / CGFloat(self.size)).rounded(.down)

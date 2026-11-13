@@ -19,6 +19,11 @@ struct ContentView: View {
         .sheet(item: paywallBinding) { feature in
             PaywallView(feature: feature)
         }
+        #if DEBUG
+        .onAppear {
+            if let scene = ScreenshotScene.current, path.isEmpty { path = scene.initialPath }
+        }
+        #endif
     }
 
     /// `presented` is private(set) on the presenter; dismissal goes through

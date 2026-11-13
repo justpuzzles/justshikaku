@@ -45,6 +45,7 @@ struct SpotItView: View {
                     feedbackRail
                 }
                 .padding(.vertical, Layout.s4)
+                .boardColumn()
             } else if finished {
                 summary
             } else {
@@ -53,7 +54,7 @@ struct SpotItView: View {
         }
         .navigationTitle("Spot it")
         .modeGuide(.spotIt)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .swipeBackDisabled()
         .task { await mine() }
         .onChange(of: game?.board) { checkAnswer() }

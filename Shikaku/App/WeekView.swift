@@ -79,7 +79,7 @@ struct WeekView: View {
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tile)
         .disabled(isFuture)
         .accessibilityLabel(slotLabel(day, done: done, isToday: isToday, isFuture: isFuture))
     }

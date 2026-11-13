@@ -30,7 +30,7 @@ struct StatsView: View {
             }
         }
         .navigationTitle("Statistics")
-        .scrollContentBackground(.hidden)
+        .groundListBackground()
         .background(Theme.floor)
     }
 

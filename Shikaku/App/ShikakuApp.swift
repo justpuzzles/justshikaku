@@ -62,14 +62,29 @@ struct ShikakuApp: App {
                 .environment(cache)
                 .environment(mastery)
                 .environment(clock)
+                // Not on Vision Pro: there the tint fills the toolbar's glass
+                // pills, and a bone pill under a bone glyph is blank.
+                #if !os(visionOS)
                 .tint(Theme.ink)
+                #endif
                 // One committed world. The app is the lacquered room seen from
                 // above, the same view as the icon; a light re-tint of it is a
                 // different app. Theme still carries live light values so the
                 // appearance can return without touching this file's
                 // isolation-critical structure.
                 .preferredColorScheme(.dark)
+                #if os(macOS)
+                .frame(minWidth: 760, minHeight: 600)
+                #endif
         }
+        #if os(macOS)
+        // A window on a desk: the room beside its talk, and the menu bar
+        // plays (Undo Mat, Game › Hint).
+        .defaultSize(width: 1080, height: 800)
+        .commands { GameCommands() }
+        #elseif os(visionOS)
+        .defaultSize(width: 1180, height: 860)
+        #endif
         // No day-change notification reaches a suspended app, so a phone
         // unlocked the next morning would still be on yesterday.
         .onChange(of: scenePhase) { _, phase in

@@ -11,6 +11,8 @@ import SwiftUI
 /// Deliberately opaque throughout: no material, no blur, no translucency.
 struct RoomBoard: View {
     let game: ShikakuGame
+    /// False for a replay or a lesson that is talking (see `BoardView`).
+    var interactive = true
 
     /// Wide enough to read as a frame at App Store thumbnail size, and to be
     /// a useful grace margin for edge drags. Thinner than about 12 and it
@@ -23,7 +25,7 @@ struct RoomBoard: View {
         // .clampedCell). Border cells are the category's sore spot — the top
         // competitor's one critical review is "8–10 attempts to select" them —
         // so the wood is deliberately forgiving, not dead.
-        BoardView(game: game, touchOutset: band)
+        BoardView(game: game, touchOutset: band, interactive: interactive)
             // The lattice needs its own opaque ground: without it the timber
             // fill behind the whole padded stack shows through the board and
             // the room reads as one flat brown square.

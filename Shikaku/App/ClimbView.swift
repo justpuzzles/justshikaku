@@ -51,13 +51,14 @@ struct ClimbView: View {
                     footer
                 }
                 .padding(.vertical, Layout.s4)
+                .boardColumn()
             } else {
                 PuzzleLoadingView()
             }
         }
         .navigationTitle("The Climb")
         .modeGuide(.climb)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .swipeBackDisabled()
         .task { await loadStage() }
         .onChange(of: game?.board) { judgeNewMats() }

@@ -277,9 +277,7 @@ struct StoreKitEntitlementSource: EntitlementSource {
 
     /// Starts the purchase sheet.
     ///
-    /// Just Shikaku ships iPhone only, so the visionOS branch never compiles
-    /// here. It is kept anyway: it costs nothing, and the lesson has already
-    /// been paid for. visionOS does not have the plain `purchase()` — a
+    /// visionOS does not have the plain `purchase()` — a
     /// purchase there is confirmed in a specific scene, because a Vision Pro
     /// can have several of an app's windows open at once and the system has to
     /// know which one the sheet belongs to.

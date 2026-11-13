@@ -72,7 +72,7 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("Settings")
-        .scrollContentBackground(.hidden)
+        .groundListBackground()
         .background(Theme.floor)
     }
 

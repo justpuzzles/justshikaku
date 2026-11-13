@@ -1,5 +1,5 @@
 import SwiftUI
-#if canImport(UIKit)
+#if os(iOS)
 import UIKit
 #endif
 
@@ -14,7 +14,7 @@ enum Haptics {
     /// it only on change is how a setting ends up doing nothing.
     static var enabled = true
 
-    #if canImport(UIKit)
+    #if os(iOS)
     private static let light = UIImpactFeedbackGenerator(style: .light)
     private static let medium = UIImpactFeedbackGenerator(style: .medium)
     private static let notification = UINotificationFeedbackGenerator()
@@ -22,7 +22,7 @@ enum Haptics {
 
     /// The preview growing or shrinking by a cell.
     static func previewTick() {
-        #if canImport(UIKit)
+        #if os(iOS)
         guard enabled else { return }
         light.impactOccurred(intensity: 0.4)
         #endif
@@ -30,7 +30,7 @@ enum Haptics {
 
     /// A mat settling into the floor.
     static func matSettle() {
-        #if canImport(UIKit)
+        #if os(iOS)
         guard enabled else { return }
         medium.impactOccurred(intensity: 0.7)
         #endif
@@ -38,7 +38,7 @@ enum Haptics {
 
     /// A mat lifted back off the board.
     static func matRemove() {
-        #if canImport(UIKit)
+        #if os(iOS)
         guard enabled else { return }
         light.impactOccurred(intensity: 0.55)
         #endif
@@ -46,7 +46,7 @@ enum Haptics {
 
     /// A rejected drag (zero or two clues swept).
     static func reject() {
-        #if canImport(UIKit)
+        #if os(iOS)
         guard enabled else { return }
         notification.notificationOccurred(.warning)
         #endif
@@ -54,7 +54,7 @@ enum Haptics {
 
     /// The only `.success` in the app: the room is finished.
     static func win() {
-        #if canImport(UIKit)
+        #if os(iOS)
         guard enabled else { return }
         notification.notificationOccurred(.success)
         #endif

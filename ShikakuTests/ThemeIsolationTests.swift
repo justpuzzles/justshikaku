@@ -1,3 +1,5 @@
+// UIKit's dynamic-colour path; the Mac test run builds the NSColor one.
+#if canImport(UIKit)
 import Foundation
 import SwiftUI
 import Testing
@@ -144,3 +146,4 @@ private nonisolated func rgba(_ color: UIColor) -> [CGFloat] {
                 "Theme must stay nonisolated or its color provider traps on the render thread")
     }
 }
+#endif
