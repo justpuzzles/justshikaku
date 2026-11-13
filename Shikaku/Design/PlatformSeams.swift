@@ -176,9 +176,18 @@ struct TileButtonStyle: ButtonStyle {
     }
 }
 
+#if os(iOS)
+/// On iPhone and iPad `.tile` *is* `.plain`, which these buttons were before
+/// the other platforms arrived: the same pressed and disabled look, so the
+/// port changes nothing there.
+extension PrimitiveButtonStyle where Self == PlainButtonStyle {
+    static var tile: PlainButtonStyle { .plain }
+}
+#else
 extension ButtonStyle where Self == TileButtonStyle {
     static var tile: TileButtonStyle { TileButtonStyle() }
 }
+#endif
 
 /// Sizes that change with the distance to the screen.
 nonisolated enum Metrics {
