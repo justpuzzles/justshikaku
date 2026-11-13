@@ -94,7 +94,7 @@ private struct ModeGuideButton: ViewModifier {
                 ToolbarItem(placement: .barTrailing) {
                     Button { showing = true } label: {
                         Image(systemName: "info.circle")
-                            .frame(minWidth: 44, minHeight: 44)
+                            .frame(minWidth: Metrics.minTarget, minHeight: Metrics.minTarget)
                     }
                     .accessibilityLabel("About this mode")
                 }

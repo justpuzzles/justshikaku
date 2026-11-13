@@ -76,9 +76,9 @@ struct DailyCard: View {
     /// seals, and it is earned the same way.
     private func sealGlyph(done: Bool) -> some View {
         Text("今")
-            .font(.system(size: 20, weight: .bold))
+            .font(.system(size: Metrics.scaled(20), weight: .bold))
             .foregroundStyle(done ? Theme.onShu : Theme.inkSoft)
-            .frame(width: 40, height: 40)
+            .frame(width: Metrics.scaled(40), height: Metrics.scaled(40))
             .background(done ? AnyShapeStyle(Theme.shu) : AnyShapeStyle(Theme.frame))
             .overlay(Rectangle().strokeBorder(Theme.hairline, lineWidth: 1))
             .accessibilityHidden(true)

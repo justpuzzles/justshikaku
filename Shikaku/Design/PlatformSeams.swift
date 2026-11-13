@@ -88,6 +88,18 @@ extension View {
         #endif
     }
 
+    /// A list row that only shows text. A television scrolls by moving
+    /// focus, so on tvOS each such row takes focus, or everything below the
+    /// first screen is out of reach. Elsewhere it is the row as it was.
+    @ViewBuilder
+    func readableRow() -> some View {
+        #if os(tvOS)
+        focusLift().focusable()
+        #else
+        self
+        #endif
+    }
+
     /// A button in a list. tvOS lifts a focused row onto a white plate, and
     /// the room's bone text vanishes on it; there the
     /// row draws its own focus instead. Elsewhere the system row is right.
@@ -139,7 +151,7 @@ private struct FocusLift: ViewModifier {
                 // on paper changes nothing.
                 .background(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(Theme.ink.opacity(isFocused ? 0.10 : 0))
+                        .fill(Theme.ink.opacity(isFocused ? 0.18 : 0))
                         .padding(-8)
                 )
                 .brightness(isFocused ? 0.06 : 0)
@@ -173,8 +185,12 @@ nonisolated enum Metrics {
     #if os(tvOS)
     /// Read from the sofa: type and columns grow.
     static let isTelevision = true
+    /// Fixed sizes (numbers, glyph boxes, seals) grow by this on a
+    /// television, which has no Dynamic Type to grow them.
+    static let typeScale: CGFloat = 1.75
     #else
     static let isTelevision = false
+    static let typeScale: CGFloat = 1
     #endif
 
     /// The largest board cell. 96 keeps an iPad board reading as a room
@@ -187,6 +203,21 @@ nonisolated enum Metrics {
     #else
     static let maxCellSize: CGFloat = 120
     #endif
+
+    /// The smallest control: Apple's 60pt for look-and-pinch on Vision Pro,
+    /// 44pt elsewhere.
+    #if os(visionOS)
+    static let minTarget: CGFloat = 60
+    #else
+    static let minTarget: CGFloat = 44
+    #endif
+
+    /// A fixed size, grown on a television.
+    static func scaled(_ size: CGFloat) -> CGFloat { size * typeScale }
+
+    /// A fixed control size, grown on a television and never under the
+    /// platform's minimum target.
+    static func target(_ size: CGFloat) -> CGFloat { max(size * typeScale, minTarget) }
 }
 
 /// The verb for pressing a control in instructions: there is nothing to tap

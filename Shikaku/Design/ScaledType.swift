@@ -15,7 +15,7 @@ private struct ScaledNumberFont: ViewModifier {
     @ScaledMetric private var size: CGFloat
 
     init(size: CGFloat, relativeTo style: Font.TextStyle) {
-        _size = ScaledMetric(wrappedValue: size, relativeTo: style)
+        _size = ScaledMetric(wrappedValue: size * Metrics.typeScale, relativeTo: style)
     }
 
     func body(content: Content) -> some View {

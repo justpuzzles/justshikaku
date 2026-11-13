@@ -39,7 +39,7 @@ struct WeekView: View {
                 }
             }
             // 44pt touch targets on a 2pt gap; the drawn slot is 34pt.
-            HStack(spacing: 2) {
+            HStack(spacing: Metrics.minTarget > 44 || Metrics.isTelevision ? Layout.s2 : 2) {
                 ForEach(days, id: \.self) { day in
                     daySlot(day)
                 }
@@ -61,9 +61,9 @@ struct WeekView: View {
             // carries a tick as well as the green, so the state is not
             // colour alone.
             Text(dayLetter(day))
-                .font(Theme.numberFont(size: 13))
+                .font(Theme.numberFont(size: Metrics.scaled(13)))
                 .foregroundStyle(done ? Theme.ink : Theme.inkSoft)
-                .frame(width: 34, height: 34)
+                .frame(width: Metrics.scaled(34), height: Metrics.scaled(34))
                 .background(done ? AnyShapeStyle(Theme.mat) : (isFuture ? AnyShapeStyle(Color.clear) : AnyShapeStyle(Theme.frame)))
                 .overlay(Rectangle().strokeBorder(
                     isToday ? Theme.heri : Theme.hairline,
@@ -71,12 +71,12 @@ struct WeekView: View {
                 .overlay(alignment: .topTrailing) {
                     if done {
                         Image(systemName: "checkmark")
-                            .font(.system(size: 8, weight: .heavy))
+                            .font(.system(size: Metrics.scaled(8), weight: .heavy))
                             .foregroundStyle(Theme.ink)
                             .padding(3)
                     }
                 }
-                .frame(width: 44, height: 44)
+                .frame(width: Metrics.target(44), height: Metrics.target(44))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.tile)

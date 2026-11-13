@@ -43,10 +43,10 @@ private struct TechniqueLettering: View {
 
     var body: some View {
         Text(TechniqueContent.name(for: technique).uppercased())
-            .font(.system(size: 11, weight: .semibold))
+            .font(.system(size: Metrics.scaled(11), weight: .semibold))
             .kerning(2)
             .foregroundStyle(Theme.shu)
-            .position(x: geo.boardRect.midX, y: geo.boardRect.minY - 12)
+            .position(x: geo.boardRect.midX, y: geo.boardRect.minY - Metrics.scaled(12))
             .transition(.opacity)
             .accessibilityHidden(true)   // the hint banner reads the name out
     }

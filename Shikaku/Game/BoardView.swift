@@ -75,6 +75,11 @@ struct BoardView: View {
             // makes the first press seem to do nothing.
             if live, focused == nil { focused = Cell(row: 0, col: 0) }
         }
+        // A lesson that stops talking hands the board back: put focus on it,
+        // or the player has to find the board with an up press.
+        .onChange(of: live) { _, isLive in
+            if isLive, focused == nil { focused = Cell(row: 0, col: 0) }
+        }
         .onChange(of: focused) { _, cell in
             if let cell { game.cornerCursor(at: cell) }
         }

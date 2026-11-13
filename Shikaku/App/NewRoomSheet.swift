@@ -77,13 +77,13 @@ struct NewRoomSheet: View {
         } label: {
             HStack(spacing: 3) {
                 Text(candidate.label)
-                    .numberFont(Metrics.isTelevision ? 26 : 15)
+                    .numberFont(15)
                 if !available {
                     Image(systemName: "lock")
                         .font(.caption2)
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .frame(maxWidth: .infinity, minHeight: Metrics.minTarget)
             .background(chipFill(selected))
             .foregroundStyle(selected ? Theme.floor : Theme.ink)
         }
@@ -120,7 +120,7 @@ struct NewRoomSheet: View {
                 .font(.footnote.weight(.medium))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .frame(maxWidth: .infinity, minHeight: Metrics.minTarget)
                 .background(chipFill(selected))
                 .foregroundStyle(selected ? Theme.floor : Theme.ink)
         }
