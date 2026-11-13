@@ -96,9 +96,8 @@ struct BoardView: View {
     /// floor inside, so it shows on the bare floor and on a green mat.
     private func focusStops(geo: BoardGeometry) -> some View {
         let n = game.puzzle.size
-        // Laid out as a real grid, never `.offset`: the focus engine moves by
-        // layout frames, and offset stops all sit in the first cell's frame,
-        // so a right press from the last column never found the sidebar.
+        // A real grid of stops, so each stop's layout frame is its cell.
+        // (Offset stops, as in Nurikabe, also reach the sidebar on device.)
         return VStack(spacing: 0) {
             ForEach(0..<n, id: \.self) { row in
                 HStack(spacing: 0) {
