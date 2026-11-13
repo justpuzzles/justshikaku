@@ -63,8 +63,10 @@ struct ShikakuApp: App {
                 .environment(mastery)
                 .environment(clock)
                 // Not on Vision Pro: there the tint fills the toolbar's glass
-                // pills, and a bone pill under a bone glyph is blank.
-                #if !os(visionOS)
+                // pills, and a bone pill under a bone glyph is blank. Not on
+                // Apple TV: system dialogs draw the focused button on a white
+                // plate, and bone text on it disappears.
+                #if !os(visionOS) && !os(tvOS)
                 .tint(Theme.ink)
                 #endif
                 // One committed world. The app is the lacquered room seen from
