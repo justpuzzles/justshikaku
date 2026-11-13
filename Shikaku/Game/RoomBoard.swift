@@ -17,7 +17,7 @@ struct RoomBoard: View {
     /// Wide enough to read as a frame at App Store thumbnail size, and to be
     /// a useful grace margin for edge drags. Thinner than about 12 and it
     /// stops being a frame and starts being a border.
-    private let band: CGFloat = 14
+    private let band: CGFloat = Metrics.scaled(14)
 
     var body: some View {
         // The band is part of the board's touch surface: a drag that starts

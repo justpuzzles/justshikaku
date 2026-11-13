@@ -224,7 +224,7 @@ struct ReplayView: View {
                 if step > 0 { step -= 1 }
             } label: {
                 Image(systemName: "chevron.left")
-                    .frame(minWidth: 44, minHeight: 44)
+                    .frame(minWidth: Metrics.minTarget, minHeight: Metrics.minTarget)
             }
             .buttonStyle(QuietButtonStyle())
             .disabled(step == 0)
@@ -236,7 +236,7 @@ struct ReplayView: View {
                 if step < graded.count { step += 1 }
             } label: {
                 Image(systemName: "chevron.right")
-                    .frame(minWidth: 44, minHeight: 44)
+                    .frame(minWidth: Metrics.minTarget, minHeight: Metrics.minTarget)
             }
             .buttonStyle(QuietButtonStyle())
             .disabled(step >= graded.count)

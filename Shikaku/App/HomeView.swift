@@ -124,9 +124,9 @@ struct HomeView: View {
             } label: {
                 CardRow {
                     Text("学")
-                        .font(.system(size: 20, weight: .bold))
+                        .font(.system(size: Metrics.scaled(20), weight: .bold))
                         .foregroundStyle(Theme.floor)
-                        .frame(width: 40, height: 40)
+                        .frame(width: Metrics.scaled(40), height: Metrics.scaled(40))
                         .background(Theme.heri)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: Layout.s1) {
@@ -156,9 +156,9 @@ struct HomeView: View {
         } label: {
             CardRow {
                 Text("段")
-                    .font(.system(size: 20, weight: .bold))
+                    .font(.system(size: Metrics.scaled(20), weight: .bold))
                     .foregroundStyle(Theme.inkSoft)
-                    .frame(width: 40, height: 40)
+                    .frame(width: Metrics.scaled(40), height: Metrics.scaled(40))
                     .background(Theme.frame)
                     .overlay(Rectangle().strokeBorder(Theme.hairline, lineWidth: 1))
                     .accessibilityHidden(true)
@@ -240,8 +240,9 @@ struct HomeView: View {
                 Button("Drill it") { path.append(.drill(technique)) }
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Theme.heri)
-                    .frame(minHeight: 44)
+                    .frame(minHeight: Metrics.minTarget)
                     .contentShape(Rectangle())
+                    .bareButton()
                 Spacer(minLength: 0)
             }
         }
@@ -300,12 +301,12 @@ struct HomeView: View {
             HStack(spacing: Layout.s2) {
                 Button { path.append(.stats) } label: {
                     Image(systemName: "chart.bar")
-                        .frame(minWidth: 44, minHeight: 44)
+                        .frame(minWidth: Metrics.minTarget, minHeight: Metrics.minTarget)
                 }
                 .accessibilityLabel("Statistics")
                 Button { path.append(.settings) } label: {
                     Image(systemName: "gearshape")
-                        .frame(minWidth: 44, minHeight: 44)
+                        .frame(minWidth: Metrics.minTarget, minHeight: Metrics.minTarget)
                 }
                 .accessibilityLabel("Settings")
             }

@@ -25,7 +25,7 @@ struct HintButton: View {
         } label: {
             Label("Hint", systemImage: game.activeHint == nil ? "lightbulb" : "lightbulb.fill")
                 .toolLabel()
-                .frame(minWidth: 44, minHeight: 44)
+                .frame(minWidth: Metrics.minTarget, minHeight: Metrics.minTarget)
         }
         .buttonStyle(QuietButtonStyle())
         .accessibilityLabel(game.activeHint == nil ? "Hint" : "More of the hint")
@@ -82,7 +82,7 @@ struct HintBanner: View {
                         }
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Theme.heri)
-                        .frame(minWidth: 44, minHeight: 44)
+                        .frame(minWidth: Metrics.minTarget, minHeight: Metrics.minTarget)
                         .contentShape(Rectangle())
                         .bareButton()
                     }
@@ -92,7 +92,7 @@ struct HintBanner: View {
                         Image(systemName: "xmark")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(Theme.inkSoft)
-                            .frame(minWidth: 44, minHeight: 44)
+                            .frame(minWidth: Metrics.minTarget, minHeight: Metrics.minTarget)
                     }
                     .bareButton()
                     .accessibilityLabel("Dismiss hint")

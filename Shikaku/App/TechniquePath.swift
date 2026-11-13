@@ -13,7 +13,7 @@ import SwiftUI
 struct TechniquePath: View {
     let mastery: MasteryTracker
     /// The drawn seal; each launcher button is a 44pt target around it.
-    var seal: CGFloat = 38
+    var seal: CGFloat = Metrics.scaled(38)
     /// Invoked with the tapped technique; nil renders the row inert (Stats).
     var onTap: ((Technique) -> Void)? = nil
 
@@ -45,13 +45,14 @@ struct TechniquePath: View {
                     .numberFont(13)
                     .foregroundStyle(Theme.inkSoft)
             }
-            HStack(spacing: onTap == nil ? Layout.s2 : 2) {
+            // 2pt between tappable seals on a phone; gaze and a remote need air.
+            HStack(spacing: onTap == nil ? Layout.s2 : (Metrics.minTarget > 44 || Metrics.isTelevision ? Layout.s2 : 2)) {
                 ForEach(Technique.allCases) { technique in
                     let stage = mastery.stage(for: technique)
                     let seal = HankoSeal(stage: stage, station: technique.rawValue + 1, side: seal)
                     if let onTap {
                         Button { onTap(technique) } label: {
-                            seal.frame(width: 44, height: 44).contentShape(Rectangle())
+                            seal.frame(width: Metrics.target(44), height: Metrics.target(44)).contentShape(Rectangle())
                         }
                         .buttonStyle(.tile)
                         .accessibilityLabel(

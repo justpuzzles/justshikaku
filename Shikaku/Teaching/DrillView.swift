@@ -86,8 +86,9 @@ struct DrillView: View {
                 Button("Done") { dismiss() }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.heri)
-                    .frame(minWidth: 44, minHeight: 44)
+                    .frame(minWidth: Metrics.minTarget, minHeight: Metrics.minTarget)
                     .contentShape(Rectangle())
+                    .bareButton()
             }
         }
     }

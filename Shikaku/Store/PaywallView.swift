@@ -173,9 +173,13 @@ private struct SheetCloseButton: View {
                 .foregroundStyle(Theme.inkSoft)
                 .padding(Layout.s2)
                 .background(Rectangle().fill(Theme.frame))
-                .frame(width: 44, height: 44)
+                .frame(width: Metrics.minTarget, height: Metrics.minTarget)
                 .contentShape(Rectangle())
         }
+        .bareButton()
+        #if !os(tvOS)
+        .keyboardShortcut(.cancelAction)
+        #endif
         .accessibilityLabel("Close")
     }
 }

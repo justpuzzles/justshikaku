@@ -61,6 +61,9 @@ struct GameView: View {
                     footer
                 }
                 .frame(width: Metrics.isTelevision ? 560 : 320)
+                // A finished room takes no more mats: Undo and Hint behind
+                // the win card would otherwise still answer a remote.
+                .disabled(game.didWin)
                 #if os(tvOS)
                 // The board's focus stops and these buttons are two regions:
                 // a right press off the board's last column lands here.
@@ -141,7 +144,7 @@ struct GameView: View {
                 .foregroundStyle(Theme.inkSoft)
             Spacer()
             Text(TimeFormatting.clock(game.elapsedSeconds))
-                .numberFont(Metrics.isTelevision ? 30 : 17)
+                .numberFont(17)
                 .foregroundStyle(Theme.inkSoft)
                 .monospacedDigit()
                 .accessibilityLabel("Elapsed \(TimeFormatting.spoken(game.elapsedSeconds))")
@@ -197,7 +200,7 @@ struct GameView: View {
             } label: {
                 Label("Undo", systemImage: "arrow.uturn.backward")
                     .toolLabel()
-                    .frame(minWidth: 44, minHeight: 44)
+                    .frame(minWidth: Metrics.minTarget, minHeight: Metrics.minTarget)
             }
             .buttonStyle(QuietButtonStyle())
             .disabled(!game.canUndo)

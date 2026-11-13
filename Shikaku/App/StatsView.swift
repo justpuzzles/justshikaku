@@ -38,17 +38,20 @@ struct StatsView: View {
     /// the unlock — per-panel gating, never a locked whole screen.
     private var dailySection: some View {
         Section("Today's room") {
-            LabeledContent("Streak",
-                           value: "\(progress.displayStreak(today: clock.today))")
-            LabeledContent("Best streak", value: "\(progress.daily.bestStreak)")
-            LabeledContent("Rooms finished", value: "\(progress.daily.completedTimes.count)")
+            Group {
+                LabeledContent("Streak",
+                               value: "\(progress.displayStreak(today: clock.today))")
+                LabeledContent("Best streak", value: "\(progress.daily.bestStreak)")
+                LabeledContent("Rooms finished", value: "\(progress.daily.completedTimes.count)")
+            }
+            .readableRow()
         }
     }
 
     private var bestTimesSection: some View {
         Section("Best times") {
             ForEach(BoardSize.offeredOnThisDevice) { size in
-                bestTimesRow(size: size)
+                bestTimesRow(size: size).readableRow()
             }
         }
     }
@@ -76,7 +79,7 @@ struct StatsView: View {
             Text(size.label)
                 .numberFont(15)
                 .foregroundStyle(Theme.ink)
-                .frame(width: 64, alignment: .leading)
+                .frame(width: Metrics.scaled(64), alignment: .leading)
             Spacer()
             ForEach(Difficulty.allCases) { tier in
                 VStack(spacing: 2) {
@@ -100,14 +103,14 @@ struct StatsView: View {
 
     private var solvesSection: some View {
         Section("Solved rooms") {
-            LabeledContent("Total", value: "\(progress.stats.totalSolves)")
+            LabeledContent("Total", value: "\(progress.stats.totalSolves)").readableRow()
             ForEach(BoardSize.offeredOnThisDevice) { size in
                 let count = Difficulty.allCases.reduce(0) {
                     $0 + (progress.stats.solvesBySizeAndDifficulty[
                         ProgressStore.SolveKey(size: size, difficulty: $1)] ?? 0)
                 }
                 if count > 0 {
-                    LabeledContent(size.label, value: "\(count)")
+                    LabeledContent(size.label, value: "\(count)").readableRow()
                 }
             }
         }
@@ -120,6 +123,7 @@ struct StatsView: View {
             ForEach(Difficulty.allCases) { tier in
                 LabeledContent(tier.label,
                                value: "\(progress.stats.hintsByDifficulty[tier.rawValue] ?? 0)")
+                    .readableRow()
             }
         }
     }
@@ -133,7 +137,7 @@ struct StatsView: View {
                 .listRowInsets(EdgeInsets())
                 .padding(.vertical, Layout.s2)
             ForEach(Technique.allCases) { technique in
-                masteryRow(technique)
+                masteryRow(technique).readableRow()
             }
         } header: {
             Text("Techniques")

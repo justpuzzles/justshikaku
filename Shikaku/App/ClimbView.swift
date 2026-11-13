@@ -99,12 +99,16 @@ struct ClimbView: View {
                 game?.undo()
             } label: {
                 Label("Undo", systemImage: "arrow.uturn.backward")
-                    .labelStyle(.iconOnly)
-                    .frame(minWidth: 44, minHeight: 44)
+                    .toolLabel()
+                    .frame(minWidth: Metrics.minTarget, minHeight: Metrics.minTarget)
             }
             .buttonStyle(QuietButtonStyle())
             .disabled(game?.canUndo != true)
             .accessibilityLabel("Undo")
+            #if os(macOS)
+            .focusedSceneValue(\.undoAction, BoardAction(enabled: game?.canUndo == true,
+                                                          perform: { game?.undo() }))
+            #endif
             Spacer()
         }
         .padding(.horizontal, Layout.s5)

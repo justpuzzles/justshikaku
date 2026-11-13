@@ -40,7 +40,7 @@ nonisolated struct PrimaryButtonStyle: ButtonStyle {
             .font(.body.weight(.semibold))
             .foregroundStyle(Theme.floor)
             .padding(.vertical, Layout.s3)
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .frame(maxWidth: .infinity, minHeight: Metrics.minTarget)
             .background(Theme.ink, in: Rectangle())
             .opacity(configuration.isPressed ? 0.85 : 1)
             .focusLift()
@@ -53,7 +53,7 @@ nonisolated struct SecondaryButtonStyle: ButtonStyle {
             .font(.body.weight(.medium))
             .foregroundStyle(Theme.ink)
             .padding(.vertical, Layout.s3)
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .frame(maxWidth: .infinity, minHeight: Metrics.minTarget)
             .background(
                 Rectangle()
                     .strokeBorder(Theme.hairline, lineWidth: 1)
@@ -71,7 +71,7 @@ nonisolated struct QuietButtonStyle: ButtonStyle {
             .foregroundStyle(Theme.inkSoft)
             .padding(.vertical, Layout.s2)
             // Text-only, so the label alone can be far under 44pt tall.
-            .frame(minHeight: 44)
+            .frame(minHeight: Metrics.minTarget)
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.7 : 1)
             .focusLift()

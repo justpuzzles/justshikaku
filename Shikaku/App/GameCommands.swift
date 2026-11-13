@@ -27,6 +27,8 @@ struct GameCommands: Commands {
     @FocusedValue(\.hintAction) private var hint
 
     var body: some Commands {
+        // One room, one window: two windows would share one save slot.
+        CommandGroup(replacing: .newItem) {}
         CommandGroup(replacing: .undoRedo) {
             Button("Undo Mat") { undo?.perform() }
                 .keyboardShortcut("z")
