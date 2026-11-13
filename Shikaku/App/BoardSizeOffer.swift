@@ -1,4 +1,7 @@
+import SwiftUI
+#if os(iOS)
 import UIKit
+#endif
 
 extension BoardSize {
     /// Which sizes the size picker and Stats show. 15×15 is iPad only: on a
@@ -11,7 +14,13 @@ extension BoardSize {
         onPad ? allCases : allCases.filter { $0 != .fifteen }
     }
 
+    /// A Mac window, a television and a Vision Pro window are all big
+    /// enough for 15×15, so they count as a pad here.
     static var offeredOnThisDevice: [BoardSize] {
+        #if os(iOS)
         offered(onPad: UIDevice.current.userInterfaceIdiom == .pad)
+        #else
+        offered(onPad: true)
+        #endif
     }
 }

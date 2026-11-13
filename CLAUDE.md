@@ -1,6 +1,6 @@
 # CLAUDE.md — Just Shikaku
 
-iPhone puzzle game (iOS 18.5+) teaching Shikaku (rectangle partition), modeled on Good Sudoku. Clone #4 of the family `../kakuro` → `../hashi` → `../numeriqo` — same architecture, same invariants. Deep engineering notes: `docs/ENGINEERING.md` (and `../numeriqo/docs/ENGINEERING.md` + `../kakuro/docs/ENGINEERING.md` for the lessons this project inherits).
+iPhone and iPad puzzle game (iOS 18.5+; Mac, Apple TV and Vision Pro on branch `multiplatform`) teaching Shikaku (rectangle partition), modeled on Good Sudoku. Clone #4 of the family `../kakuro` → `../hashi` → `../numeriqo` — same architecture, same invariants. Deep engineering notes: `docs/ENGINEERING.md` (and `../numeriqo/docs/ENGINEERING.md` + `../kakuro/docs/ENGINEERING.md` for the lessons this project inherits).
 
 ## Critical invariants
 
@@ -18,6 +18,36 @@ iPhone puzzle game (iOS 18.5+) teaching Shikaku (rectangle partition), modeled o
 - Persistence: save on board change + scene backgrounding + disappear (never phase-change-only); `savedGame` is observable state, not a defaults read in a view body.
 - Anti-farming: `creditedCells` survives undo (place/undo/place is indistinguishable from a fresh deduction).
 - The engine never holds a string: `LogicalSolver` emits structured `ExplanationData`; `TechniqueContent.swift` is the only place it becomes English.
+
+- **Mac, Apple TV and Vision Pro (branch `multiplatform`, 2026-11-13).** One
+  target, `SDKROOT = auto`, as in Hashi and Nurikabe. Platform differences go
+  through `Design/PlatformSeams.swift` (inline titles, list backgrounds,
+  `.tile`/`focusLift`, `chipButton`, `toolLabel`, `boardColumn`, `bareButton`,
+  `Metrics` incl. the board's `maxCellSize`, `InputVerb`), never scattered
+  `#if`s in views. The game screen puts the room beside its talk on all three
+  (`GameView`, `#if !os(iOS)`); lessons, drills and the Climb keep a column.
+  - *Corner input* (`ShikakuGame.pressCorner`/`cornerCursor`/`cancelCorner`):
+    with no drag, a press sets a corner, the preview follows the cursor, a
+    press elsewhere lays the rectangle; the same cell twice is a tap (lifts a
+    mat, places a 1 or a clue's only fit). Tested in `PlatformInputTests`.
+  - *Apple TV*: one focus stop per cell, **laid out as a real grid** (offset
+    stops all sit in the first cell's frame and focus never leaves the board);
+    Back drops a pending corner (`onExitCommand` with a nil action otherwise).
+    No toolbar (focus trap): Stats/Settings are Home buttons, the mode guide
+    is skipped. Sidebar is a `.focusSection()` with a remote guide. Cells up to
+    220pt. No share. Remote keys for idb: 79 right, 80 left, 81 down, 82 up,
+    40 select, 41 back (not the Mac's 123-126).
+  - *Mac*: click-drag as on iPad, a hover ring, keys from an `NSEvent` monitor
+    (`Game/BoardKeys.swift`): arrows, Return/Space corner, Delete lift, Escape
+    drop. Edit › Undo Mat (⌘Z) and Game › Hint (⇧⌘H) via `GameCommands` +
+    `focusedSceneValue` (`BoardAction`, compared by its flag). Window
+    1080×800, min 760×600, sandboxed (`Shikaku-macOS.entitlements`).
+  - *Vision Pro*: gaze stops per cell before the drag gesture; the window
+    stays opaque (rule 3 above); no app tint there (it blanks toolbar pills).
+  - Icons: `Tools/AppIcon/make_platform_icons.py` (lacquered room as the back
+    layer, the mat cut from the iOS icon as the front; Mac rounded tiles).
+  - Screenshot scenes: `-ShikakuScreenshotScene <home|game|hint|lesson|win>`
+    (`App/ScreenshotScene.swift`, DEBUG only), laid through the corner input.
 
 ## Build & test
 

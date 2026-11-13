@@ -39,7 +39,11 @@ struct DailyShareTests {
                                   seconds: 100, streak: 3, weekSealed: true)
         let renderer = ImageRenderer(content: card)
         renderer.scale = 1
+        #if os(macOS)
+        #expect(renderer.nsImage != nil)
+        #else
         #expect(renderer.uiImage != nil)
+        #endif
     }
 }
 

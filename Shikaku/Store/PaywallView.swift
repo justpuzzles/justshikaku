@@ -24,7 +24,7 @@ struct PaywallView: View {
                 purchaseControls
             }
             .padding(Layout.s5)
-            .frame(maxWidth: 480)
+            .frame(maxWidth: Layout.column(480))
             .frame(maxWidth: .infinity)
         }
         .background(Theme.floor)
@@ -208,7 +208,7 @@ struct LockedFeaturePanel: View {
             .padding(.top, Layout.s1)
         }
         .padding(Layout.s5)
-        .frame(maxWidth: 420)
+        .frame(maxWidth: Layout.column(420))
         .frame(maxWidth: .infinity)
         // A timber panel, square like everything else in the room.
         .background(Rectangle().fill(Theme.frame))

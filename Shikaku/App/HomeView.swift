@@ -52,13 +52,20 @@ struct HomeView: View {
                         continueCard
                     }
                     playButton
+                    #if os(tvOS)
+                    tvRows
+                    #endif
                 }
                 .padding(Layout.s5)
-                .frame(maxWidth: 560)
+                .frame(maxWidth: Layout.column(560))
                 .frame(maxWidth: .infinity)
             }
         }
+        #if !os(tvOS)
+        // A toolbar is a focus trap on a television; there Statistics and
+        // Settings are rows at the foot of the column.
         .toolbar { toolbarItems }
+        #endif
         .sheet(isPresented: $showingNewRoom) {
             NewRoomSheet(size: $size, difficulty: $difficulty, onStart: start)
         }
@@ -92,7 +99,7 @@ struct HomeView: View {
             .padding(Layout.s4)
             .homeCard()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tile)
     }
 
     private var savedLabel: String {
@@ -137,7 +144,7 @@ struct HomeView: View {
                 .padding(Layout.s4)
                 .homeCard()
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.tile)
         }
     }
 
@@ -172,7 +179,7 @@ struct HomeView: View {
             .padding(Layout.s4)
             .homeCard()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tile)
     }
 
     // MARK: - New room
@@ -273,9 +280,23 @@ struct HomeView: View {
         }
     }
 
+    #if os(tvOS)
+    private var tvRows: some View {
+        HStack(spacing: Layout.s5) {
+            Button { path.append(.stats) } label: {
+                Label("Statistics", systemImage: "chart.bar")
+            }
+            Button { path.append(.settings) } label: {
+                Label("Settings", systemImage: "gearshape")
+            }
+        }
+        .buttonStyle(SecondaryButtonStyle())
+    }
+    #endif
+
     @ToolbarContentBuilder
     private var toolbarItems: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
+        ToolbarItem(placement: .barTrailing) {
             HStack(spacing: Layout.s2) {
                 Button { path.append(.stats) } label: {
                     Image(systemName: "chart.bar")

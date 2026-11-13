@@ -34,6 +34,9 @@ struct PlayHostView: View {
             guard let result = await cache.take(size: size, tier: difficulty) else { return }
             let fresh = ShikakuGame(puzzle: result.puzzle, size: size, difficulty: difficulty)
             fresh.mastery = mastery
+            #if DEBUG
+            ScreenshotScene.current?.stage(fresh, mastery: mastery)
+            #endif
             game = fresh
         }
     }

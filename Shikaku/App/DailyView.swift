@@ -48,7 +48,7 @@ struct DailyCard: View {
             .padding(Layout.s4)
             .homeCard()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tile)
         .accessibilityLabel(done
             ? "Today's room is finished, streak \(streak)"
             : "\(todaysLine), streak \(streak)")

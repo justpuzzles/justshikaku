@@ -27,12 +27,12 @@ struct ModeGuideView: View {
                     Spacer(minLength: 0)
                 }
                 .padding(Layout.s5)
-                .frame(maxWidth: 560, alignment: .leading)
+                .frame(maxWidth: Layout.column(560), alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .navigationTitle(ModeGuide.title(mode))
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
     }
 }
 
@@ -54,7 +54,7 @@ struct ModeGuideList: View {
             }
         }
         .navigationTitle("Ways to play")
-        .scrollContentBackground(.hidden)
+        .groundListBackground()
         .background(Theme.floor)
     }
 
@@ -84,9 +84,14 @@ private struct ModeGuideButton: ViewModifier {
     @State private var showing = false
 
     func body(content: Content) -> some View {
+        #if os(tvOS)
+        // No toolbar on a television (it traps focus), and the guide's prose
+        // is on the Learn screens anyway.
+        content
+        #else
         content
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .barTrailing) {
                     Button { showing = true } label: {
                         Image(systemName: "info.circle")
                             .frame(minWidth: 44, minHeight: 44)
@@ -98,12 +103,13 @@ private struct ModeGuideButton: ViewModifier {
                 NavigationStack {
                     ModeGuideView(mode: mode)
                         .toolbar {
-                            ToolbarItem(placement: .topBarTrailing) {
+                            ToolbarItem(placement: .confirmationAction) {
                                 Button("Done") { showing = false }
                             }
                         }
                 }
                 .presentationDetents([.medium, .large])
             }
+        #endif
     }
 }

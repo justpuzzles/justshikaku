@@ -37,16 +37,17 @@ struct LessonView: View {
                 Text(TechniqueContent.name(for: technique))
                     .font(Theme.heading)
                     .foregroundStyle(Theme.ink)
-                RoomBoard(game: game)
+                RoomBoard(game: game, interactive: phase == .play)
                     .allowsHitTesting(phase == .play)
                 prompt
                 Spacer(minLength: Layout.s2)
                 controls
             }
             .padding(.vertical, Layout.s4)
+            .boardColumn()
         }
         .navigationTitle("Lesson")
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .swipeBackDisabled()
         .onAppear(perform: prepare)
         .onChange(of: game.board) { checkProgress() }
@@ -176,9 +177,10 @@ struct RulesTutorialView: View {
                 }
             }
             .padding(.vertical, Layout.s4)
+            .boardColumn()
         }
         .navigationTitle("Learn")
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .swipeBackDisabled()
     }
 
@@ -187,12 +189,24 @@ struct RulesTutorialView: View {
         if game.didWin {
             return "That's Shikaku: every number housed in a rectangle of exactly its size, no gaps, no overlaps."
         }
+        // A remote has no drag: a rectangle is two corners, and a room of
+        // one is the same cell twice (ShikakuGame.pressCorner).
+        #if os(tvOS)
         if !placed.contains(0) {
-            return "Every number gets a rectangle with exactly that many cells. Start small: tap the 1, a room of one."
+            return "Every number gets a rectangle with exactly that many cells. Start small: press the 1 twice, a room of one."
+        }
+        if !placed.contains(1) {
+            return "Now press the 2, move one cell, and press again. Any two cells will do here, as long as the 2 is inside and nothing else is."
+        }
+        return "One number left. Press one corner of what remains, then the opposite corner, and the 6 has its room."
+        #else
+        if !placed.contains(0) {
+            return "Every number gets a rectangle with exactly that many cells. Start small: \(InputVerb.press.lowercased()) the 1, a room of one."
         }
         if !placed.contains(1) {
             return "Now drag from the 2 across two cells. Any two will do here, as long as the 2 is inside and nothing else is."
         }
         return "One number left. Drag the 6 over everything that remains."
+        #endif
     }
 }

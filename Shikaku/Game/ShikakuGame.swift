@@ -208,6 +208,42 @@ final class ShikakuGame {
         return place(rect)
     }
 
+    // MARK: - Corner input (Apple TV remote, Mac keyboard)
+
+    /// Select on a cell with no pointer to drag: the first press sets a
+    /// corner and the preview follows the cursor from there; a press on
+    /// another cell lays the rectangle between them. A second press on the
+    /// same cell is a tap — it lifts the mat under it, or places a clue's only
+    /// fit — so a one-cell rectangle (a 1) is a double press, as in a drag.
+    @discardableResult
+    func pressCorner(_ cell: Cell) -> AssistiveOutcome {
+        if pendingCorner == cell {
+            pendingCorner = nil
+            preview = nil
+            tap(at: cell)
+            return .nothing
+        }
+        preview = nil
+        let outcome = assistiveCorner(cell)
+        if case .cornerSet = outcome { cornerCursor(at: cell) }
+        return outcome
+    }
+
+    /// The cursor moved: stretch the preview from the pending corner to it.
+    func cornerCursor(at cell: Cell) {
+        guard let first = pendingCorner else { return }
+        dragAnchor = nil
+        dragChanged(anchor: first, current: cell)
+        dragAnchor = nil
+    }
+
+    /// Back on the remote, Escape on the Mac: drop the pending corner.
+    @discardableResult
+    func cancelCorner() -> AssistiveOutcome {
+        preview = nil
+        return assistiveCancel()
+    }
+
     func dragCancelled() {
         dragAnchor = nil
         preview = nil
@@ -396,6 +432,11 @@ final class ShikakuGame {
     func recordHintUsed() {
         hintsUsed += 1
     }
+
+    #if DEBUG
+    /// Screenshot scenes only (`ScreenshotScene`).
+    func resumeClockForScreenshot(seconds: Int) { elapsedSeconds = seconds }
+    #endif
 
     func tickSecond() {
         if isTimerRunning && !didWin { elapsedSeconds += 1 }

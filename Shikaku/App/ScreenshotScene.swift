@@ -1,0 +1,47 @@
+import SwiftUI
+
+#if DEBUG
+/// App Store screenshot scenes for the platforms a script cannot tap (a Mac
+/// window, Vision Pro): `-ShikakuScreenshotScene <home|game|hint|lesson|win>`.
+/// Debug builds only, like the unlock flag (`ReleaseBuildTests`).
+enum ScreenshotScene: String, CaseIterable {
+    case home, game, hint, lesson, win
+
+    static var current: ScreenshotScene? {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-ShikakuScreenshotScene"), i + 1 < args.count else { return nil }
+        return ScreenshotScene(rawValue: args[i + 1])
+    }
+
+    /// Where the scene opens.
+    var initialPath: [Route] {
+        switch self {
+        case .home: []
+        case .game, .hint, .win: [.play(size: .seven, difficulty: .steady)]
+        // The second technique: its lesson draws a real argument.
+        case .lesson: [.lesson(Technique.allCases[min(1, Technique.allCases.count - 1)])]
+        }
+    }
+
+    /// Lays half the room (all of it for the win), corner to corner through
+    /// the same input a remote uses, and for the hint climbs the ladder to
+    /// the rung that draws the argument on the board.
+    func stage(_ game: ShikakuGame, mastery: MasteryTracker) {
+        // A believable clock: a staged room is laid in no time at all.
+        game.resumeClockForScreenshot(seconds: self == .win ? 214 : 96)
+        // Smallest first: with every 1 housed, the hint is a real argument
+        // rather than "this 1 fills its cell".
+        let rooms = game.puzzle.solution.sorted { $0.area < $1.area }
+        let laid = self == .win ? rooms.count : rooms.count / 2
+        for room in rooms.prefix(laid) {
+            _ = game.assistiveCorner(Cell(row: room.minRow, col: room.minCol))
+            _ = game.assistiveCorner(Cell(row: room.maxRow, col: room.maxCol))
+        }
+        guard self == .hint else { return }
+        let engine = HintEngine()
+        var hint = engine.hint(for: game, mastery: mastery, showErrors: false)
+        for _ in 0..<2 { hint = engine.escalate(hint, for: game, mastery: mastery) }
+        game.activeHint = hint
+    }
+}
+#endif

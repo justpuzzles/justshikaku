@@ -53,7 +53,7 @@ struct TechniquePath: View {
                         Button { onTap(technique) } label: {
                             seal.frame(width: 44, height: 44).contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.tile)
                         .accessibilityLabel(
                             "\(TechniqueContent.name(for: technique)) lesson, \(stageName(stage))")
                     } else {
