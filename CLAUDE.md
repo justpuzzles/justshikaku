@@ -30,9 +30,8 @@ iPhone and iPad puzzle game (iOS 18.5+; Mac, Apple TV and Vision Pro on branch `
     with no drag, a press sets a corner, the preview follows the cursor, a
     press elsewhere lays the rectangle; the same cell twice is a tap (lifts a
     mat, places a 1 or a clue's only fit). Tested in `PlatformInputTests`.
-  - *Apple TV*: one focus stop per cell, **laid out as a real grid** (offset
-    stops all sit in the first cell's frame and focus never leaves the board);
-    Back drops a pending corner (`onExitCommand` with a nil action otherwise).
+  - *Apple TV*: one focus stop per cell, laid out as a grid; a right press
+    from the last column reaches the sidebar (verified by remote). Back drops a pending corner (`onExitCommand` with a nil action otherwise).
     No toolbar (focus trap): Stats/Settings are Home buttons, the mode guide
     is skipped. Sidebar is a `.focusSection()` with a remote guide. Cells up to
     220pt. No share. Remote keys for idb: 79 right, 80 left, 81 down, 82 up,
