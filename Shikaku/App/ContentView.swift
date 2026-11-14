@@ -16,8 +16,8 @@ struct ContentView: View {
                     destination(for: route)
                 }
         }
-        .sheet(item: paywallBinding) { feature in
-            PaywallView(feature: feature)
+        .sheet(item: paywallBinding) { request in
+            PaywallView(feature: request.feature)
         }
         #if DEBUG
         .onAppear {
@@ -28,7 +28,7 @@ struct ContentView: View {
 
     /// `presented` is private(set) on the presenter; dismissal goes through
     /// `dismiss()` so there is exactly one way the sheet closes.
-    private var paywallBinding: Binding<PaidFeature?> {
+    private var paywallBinding: Binding<PaywallRequest?> {
         Binding(
             get: { paywall.presented },
             set: { newValue in if newValue == nil { paywall.dismiss() } })
