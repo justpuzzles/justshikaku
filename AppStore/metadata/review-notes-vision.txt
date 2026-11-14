@@ -56,6 +56,14 @@ cells highlight under gaze. A pinch inside a mat lifts it. Undo and Hint
 are beside the board. The window is deliberately opaque (the game's look
 is a dark lacquered room).
 
+HOW TO REACH THE IN-APP PURCHASE ON APPLE VISION PRO
+
+Any one of these opens the purchase sheet for de.kaikunze.shikaku.full ("Unlock the whole room", price shown on the button):
+1. Home screen: pinch "Lay out a room". Under "Room size", pinch 10×10, 12×12 or 15×15 (each shows a lock icon).
+2. Home screen: pinch the Statistics button (chart icon, top right), then the locked row "Solve counts, hint trend, mastery path".
+3. In a new 5×5 or 7×7 game with no mistakes: pinch Hint (lamp beside the board) twice. The first pinch says the full hint is part of the purchase; the second opens the sheet.
+Restore purchase is in Settings (gear icon, top right) and on the purchase sheet.
+
 SAME APP, SAME PURCHASE
 
 This is the first release of Just Shikaku on this platform. It is the same
