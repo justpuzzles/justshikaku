@@ -25,6 +25,10 @@ nonisolated enum PaidFeature: String, CaseIterable, Sendable, Identifiable {
         }
     }
 
+    /// The sheet opened from Settings, with no gate behind it.
+    static let wholeRoomHeadline = "Everything in the room"
+    static let wholeRoomPitch = "Every lesson, the drills and Spot It, the drawn hints, the big rooms and your full statistics. Paid for once, kept for good."
+
     var pitch: String {
         switch self {
         case .largerBoards:

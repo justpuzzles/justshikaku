@@ -11,7 +11,8 @@ import SwiftUI
 ///   never be the only path to it. A player who reinstalled and hits no gate
 ///   still needs a way to get their purchase back.
 struct PaywallView: View {
-    let feature: PaidFeature
+    /// The gate the player hit; nil when they came from Settings to buy.
+    let feature: PaidFeature?
 
     @Environment(EntitlementStore.self) private var entitlements
     @Environment(\.dismiss) private var dismiss
@@ -44,14 +45,14 @@ struct PaywallView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: Layout.s2) {
             HStack(alignment: .top, spacing: Layout.s3) {
-                Text(feature.headline)
+                Text(feature?.headline ?? PaidFeature.wholeRoomHeadline)
                     .font(Theme.heading)
                     .foregroundStyle(Theme.ink)
                 Spacer(minLength: 0)
                 // The only way out that does not involve buying something.
                 SheetCloseButton()
             }
-            Text(feature.pitch)
+            Text(feature?.pitch ?? PaidFeature.wholeRoomPitch)
                 .font(.subheadline)
                 .foregroundStyle(Theme.inkSoft)
         }

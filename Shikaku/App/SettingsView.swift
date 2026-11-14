@@ -12,6 +12,7 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(ProgressStore.self) private var progress
     @Environment(EntitlementStore.self) private var entitlements
+    @Environment(PaywallPresenter.self) private var paywall
 
     var body: some View {
         List {
@@ -34,6 +35,10 @@ struct SettingsView: View {
                     Label("Full game unlocked", systemImage: "checkmark.seal")
                         .foregroundStyle(Theme.inkSoft)
                 } else {
+                    // A standing door to the purchase, so it is never only
+                    // behind a locked feature (App Review 2.1(b), visionOS 1.2).
+                    Button("Unlock the whole room") { paywall.present() }
+                        .disabled(entitlements.purchaseState.isBusy)
                     Button {
                         Task { await entitlements.restore() }
                     } label: {

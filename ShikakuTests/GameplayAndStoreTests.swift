@@ -210,3 +210,27 @@ import Testing
         }
     }
 }
+
+/// App Review could not find the purchase on Vision Pro (2.1(b), visionOS 1.2)
+/// while it sat only behind locked features. Settings keeps a standing door.
+@Suite @MainActor struct StandingUnlockTests {
+    @Test func settingsOpensTheWholeRoomSheet() {
+        let presenter = PaywallPresenter()
+        presenter.present()
+        #expect(presenter.presented == PaywallRequest(feature: nil))
+        #expect(presenter.presented?.id == "wholeRoom")
+        presenter.present(.lessons)
+        #expect(presenter.presented?.feature == .lessons)
+        presenter.dismiss()
+        #expect(presenter.presented == nil)
+    }
+
+    @Test func settingsSourceHasTheButtonAboveRestore() throws {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("Shikaku/App/SettingsView.swift")
+        let source = try String(contentsOf: file, encoding: .utf8)
+        let unlock = try #require(source.range(of: "Button(\"Unlock the whole room\") { paywall.present() }"))
+        let restore = try #require(source.range(of: "await entitlements.restore()"))
+        #expect(unlock.lowerBound < restore.lowerBound)
+    }
+}
