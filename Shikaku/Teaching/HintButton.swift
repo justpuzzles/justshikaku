@@ -11,6 +11,8 @@ import SwiftUI
 
 struct HintButton: View {
     let game: ShikakuGame
+    /// A wide tile (regular-width screens) rather than the phone's lamp.
+    var roomy = false
 
     @Environment(EntitlementStore.self) private var entitlements
     @Environment(ProgressStore.self) private var progress
@@ -23,9 +25,13 @@ struct HintButton: View {
         Button {
             advance()
         } label: {
-            Label("Hint", systemImage: game.activeHint == nil ? "lightbulb" : "lightbulb.fill")
-                .toolLabel()
-                .frame(minWidth: Metrics.minTarget, minHeight: Metrics.minTarget)
+            if roomy {
+                ToolTile(title: "Hint", systemImage: game.activeHint == nil ? "lightbulb" : "lightbulb.fill")
+            } else {
+                Label("Hint", systemImage: game.activeHint == nil ? "lightbulb" : "lightbulb.fill")
+                    .toolLabel()
+                    .frame(minWidth: Metrics.minTarget, minHeight: Metrics.minTarget)
+            }
         }
         .buttonStyle(QuietButtonStyle())
         .accessibilityLabel(game.activeHint == nil ? "Hint" : "More of the hint")
