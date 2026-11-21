@@ -20,6 +20,8 @@ struct GameView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var wasRecord = false
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ZStack {
@@ -29,19 +31,41 @@ struct GameView: View {
             // 64pt cell cap, which left the lower 40% of every screen — and
             // every App Store screenshot — empty.
             #if os(iOS)
-            VStack(spacing: Layout.s4) {
-                header
-                Spacer(minLength: 0)
-                // No horizontal padding: the wood band runs to the screen
-                // edges, so the room is the full width of the phone.
-                RoomBoard(game: game)
-                Spacer(minLength: 0)
-                // Docked directly above the controls rather than floating
-                // under the board: the rail then appears in the same place
-                // every time instead of shunting the room up the screen.
-                HintBanner(game: game)
-                    .animation(Motion.chrome, value: game.activeHint)
-                footer
+            // By the window's shape, never the device: an iPhone in portrait
+            // stacks; an iPad or an iPhone Duo's inner display, when wider
+            // than tall, puts the room beside its talk as the Mac and the
+            // television do. One layout for every shape keeps the room (and
+            // a mat being drawn) the same view through a turn, an open or a
+            // fold.
+            GeometryReader { geo in
+                let wide = sizeClass == .regular && geo.size.width > geo.size.height
+                let fold = DuoFold.active(in: geo)
+                let roomy = sizeClass == .regular
+                DuoGameLayout(sideBySide: wide, fold: fold,
+                              boardCap: wide || fold != nil ? 900 : 760,
+                              columnMax: 380, columnMin: 260,
+                              spacing: Layout.s4,
+                              // No side margin on a phone: the wood band runs to
+                              // the screen edges, so the room is the full width.
+                              margin: roomy ? Layout.s6 : 0,
+                              stackMax: roomy ? 760 : .infinity) {
+                    header.duoRole(.header)
+                    RoomBoard(game: game).duoRole(.board)
+                    // Docked directly above the controls rather than floating
+                    // under the board: the rail then appears in the same place
+                    // every time instead of shunting the room up the screen.
+                    roomTalk(roomy: roomy)
+                        .animation(Motion.chrome, value: game.activeHint)
+                        .duoRole(.panel)
+                    // Not at accessibility sizes: the column keeps its room
+                    // for the hint and the tiles.
+                    if (wide || fold != nil) && !typeSize.isAccessibilitySize {
+                        RoomSessionCard(game: game).duoRole(.session)
+                    }
+                    footer(roomy: roomy).duoRole(.controls)
+                }
+                .animation(Motion.chrome, value: wide)
+                .animation(Motion.chrome, value: fold)
             }
             .padding(.top, Layout.s3)
             #else
@@ -193,27 +217,46 @@ struct GameView: View {
     }
     #endif
 
-    private var footer: some View {
-        HStack(spacing: Layout.s5) {
+    private var footer: some View { footer(roomy: false) }
+
+    /// Undo and Hint. On a regular-width screen (iPad, an iPhone Duo open)
+    /// they are two wide tiles on the bottom edge, under both thumbs.
+    private func footer(roomy: Bool) -> some View {
+        HStack(spacing: roomy ? Layout.s3 : Layout.s5) {
             Button {
                 game.undo()
             } label: {
-                Label("Undo", systemImage: "arrow.uturn.backward")
-                    .toolLabel()
-                    .frame(minWidth: Metrics.minTarget, minHeight: Metrics.minTarget)
+                if roomy {
+                    ToolTile(title: "Undo", systemImage: "arrow.uturn.backward")
+                } else {
+                    Label("Undo", systemImage: "arrow.uturn.backward")
+                        .toolLabel()
+                        .frame(minWidth: Metrics.minTarget, minHeight: Metrics.minTarget)
+                }
             }
             .buttonStyle(QuietButtonStyle())
             .disabled(!game.canUndo)
             .accessibilityLabel("Undo")
 
-            Spacer()
+            if !roomy { Spacer() }
 
-            // The hint ladder arrives with the Teaching layer; the button is
-            // laid out now so the board height is final.
-            HintButton(game: game)
+            HintButton(game: game, roomy: roomy)
         }
-        .padding(.horizontal, Layout.s5)
+        .padding(.horizontal, roomy ? Layout.s4 : Layout.s5)
         .padding(.bottom, Layout.s3)
+    }
+
+    /// What the room has to say: the hint rung when there is one, otherwise,
+    /// on a regular-width screen, a note on the mat being drawn. Not on a
+    /// phone: a note that came and went with every drag would move the room
+    /// under the finger.
+    @ViewBuilder
+    private func roomTalk(roomy: Bool) -> some View {
+        if game.activeHint != nil {
+            HintBanner(game: game)
+        } else if roomy {
+            RoomNote(game: game)
+        }
     }
 }
 

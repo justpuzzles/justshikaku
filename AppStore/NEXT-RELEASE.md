@@ -19,3 +19,13 @@ In the next release, once the app's page exists at justpuzzles.app/shikaku/
 
 Local clones have two remotes: `origin` (justpuzzles, code) and `kaikunze`
 (kkai, the old pages). Push code to `origin` only.
+
+# 1.3: iPhone Duo (branch `duo`, draft 2026-11-21)
+
+Version 1.3 (build 11) on iPhone and iPad. Not uploaded.
+Screenshots: `AppStore/screenshots/duo/` (inner 2007×2853, outer 1398×2034).
+
+What's New (draft):
+
+> Made for iPhone Duo. Open it and the room spreads out: a note under the board shows the mat you're drawing ("6 = 2 × 3, also fits as 6 × 1"), with Undo and Hint as wide buttons under your thumbs. Turned sideways, the room sits beside its talk and your seal path. Fold it and the room keeps clear of the fold. The 15 × 15 room, once iPad-only, is there whenever the screen is big enough. Close it mid-room and carry on outside.
+

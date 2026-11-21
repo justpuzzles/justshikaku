@@ -158,3 +158,42 @@ drops taps): `/Users/kai/work/areas/ios/studio/idb-venv/bin/idb`. Check liveness
 separately (`xcrun simctl spawn <udid> launchctl list | grep -i shikaku`) — a
 dropped tap and a dead app look identical. Coordinates are points; iPhone 16
 Pro is 402×874 @3x.
+
+## iPhone Duo (1.3, branch `duo`, 2026-11-21)
+
+- **Layout by the window's shape, never the device or orientation.** `Game/DuoLayout.swift`
+  is one custom `Layout` (`DuoGameLayout`) for every shape: stacked (header, board, then
+  the panel and the tools docked to the bottom edge), side by side when the window is
+  regular width and wider than tall (board leading, a column with header, panel, session
+  card and the tools at the bottom), and split around an active fold (tabletop: board
+  above, everything else below; book: board leading, column trailing). Children are tagged
+  with `.duoRole(_)`. One layout instead of an HStack/VStack switch keeps the board and the
+  panel the same views through a turn, an open, a close or a fold, so a gesture in
+  progress, the hint and every `@State` survive; nothing that matters lives in a branch.
+- **The fold** comes from iOS 27.1's `GeometryProxy.reservedRegions(kind: .division)`
+  (active regions only; it is zero-width and inactive while flat), behind
+  `#if os(iOS)` + `if #available(iOS 27.1, *)` in `DuoFold.active(in:)`. The Mac, TV and
+  Vision SDKs here are 27.0 and lack the API. Older systems get no fold and the same
+  layouts. `ArrangementView` was not used: the custom layout already places the board in
+  the right region from the reported frame, and it is what keeps the board's identity
+  across shapes. DEBUG: `-DuoFold tabletop|book` fakes a 34pt fold at Apple's position.
+- **Measured on the iPhone Duo simulator (iOS 27.1):** a portrait-only iPhone app gets a
+  real 951 × 669 landscape window on the inner display (regular × regular) and 669 × 951 in
+  portrait; the outer display is 466 × 678 compact. A partial fold (~100°) reports an active
+  division region about where the mockups put it. Pose the simulator with
+  `../../studio/duo/tools/duo-pose.sh <udid> close|portrait|landscape|tabletop|book`
+  (Device Hub opens no window from the command line); shoot the inner display with
+  `simctl io <udid> screenshot --display=LCD-1`, the outer with `--display=LCD`.
+- Screenshots: `python3 AppStore/capture_screenshots.py --duo <udid>` writes
+  `AppStore/screenshots/duo/` (inner 2007×2853, outer 1398×2034) through
+  `studio/duo/tools/duo_capture.py`.
+- Trap: a project type called `Layout` (Shikaku's spacing tokens) shadows SwiftUI's
+  protocol, so the layout conforms to `SwiftUI.Layout` and takes `LayoutSubviews`.
+- Shikaku: iOS now uses the room-beside-its-talk arrangement on wide regular windows
+  (the `#if !os(iOS)` HStack stays for Mac, TV and Vision). Regular width adds `RoomNote`
+  (the mat being drawn: "6 = 2 × 3, also fits as …", or rooms laid) above two 66pt tiles
+  (`ToolTile`); not on a phone, where a note that came and went per drag would move the
+  room under the finger. `RoomSessionCard`: best time, seal path, today's room. 15×15 is
+  offered when a foreground window is ≥ 600pt on its short side (`BoardSizeOffer`), so an
+  open iPhone Duo gets it. Scene `duo` = a 10×10 with a room half drawn through the corner
+  input (pending corner + preview).

@@ -472,5 +472,38 @@ def main():
     sys.exit(1 if failures or missing else 0)
 
 
+
+ROOT_REPO = os.path.dirname(ROOT)
+PROJECT = "Shikaku.xcodeproj"
+SCHEME = "Shikaku"
+DUO_DERIVED = "/tmp/shikaku-duo-shots"
+DUO_SHOTS = [
+    ("portrait", ["-ShikakuScreenshotUnlock", "-ShikakuScreenshotScene", "duo"], "inner-game.png"),
+    ("close", ["-ShikakuScreenshotUnlock", "-ShikakuScreenshotScene", "game"], "outer-game.png"),
+]
+
+
+# MARK: iPhone Duo — one shot per display, scene flags instead of taps.
+# ../../studio/duo/tools/duo_capture.py poses the simulator (duo-pose.sh).
+#
+#   python3 AppStore/capture_screenshots.py --duo <udid>
+#
+# AppStore/screenshots/duo/inner-*.png 2007x2853, outer-*.png 1398x2034.
+
+def capture_duo(udid):
+    sys.path.insert(0, os.path.join(os.path.dirname(ROOT_REPO), "..", "studio", "duo", "tools"))
+    from duo_capture import capture
+    subprocess.run(["xcodebuild", "-project", os.path.join(ROOT_REPO, PROJECT), "-scheme", SCHEME,
+                    "-configuration", "Debug", "-destination", f"platform=iOS Simulator,id={udid}",
+                    "-derivedDataPath", DUO_DERIVED, "build"], check=True, capture_output=True)
+    app = os.path.join(DUO_DERIVED, f"Build/Products/Debug-iphonesimulator/{SCHEME}.app")
+    problems = capture(udid, BUNDLE, app, os.path.join(ROOT, "screenshots", "duo"), DUO_SHOTS)
+    for p in problems:
+        print("PROBLEM", p)
+    return 1 if problems else 0
+
+
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--duo":
+        sys.exit(capture_duo(sys.argv[2]))
     main()
