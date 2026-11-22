@@ -477,9 +477,14 @@ ROOT_REPO = os.path.dirname(ROOT)
 PROJECT = "Shikaku.xcodeproj"
 SCHEME = "Shikaku"
 DUO_DERIVED = "/tmp/shikaku-duo-shots"
+# Display order = file order. Shikaku draws its dark room in either appearance,
+# like the dark-only iPhone listing.
+_DUO = ["-ShikakuScreenshotUnlock", "-ShikakuScreenshotScene", "duo"]
 DUO_SHOTS = [
-    ("portrait", ["-ShikakuScreenshotUnlock", "-ShikakuScreenshotScene", "duo"], "inner-game.png"),
-    ("close", ["-ShikakuScreenshotUnlock", "-ShikakuScreenshotScene", "game"], "outer-game.png"),
+    ("portrait", _DUO, "01-inner-game.png"),
+    ("landscape", _DUO, "02-inner-game-landscape.png"),
+    ("close", _DUO, "03-outer-game.png"),
+    ("close", ["-ShikakuScreenshotUnlock", "-ShikakuScreenshotScene", "hint"], "04-outer-hint.png"),
 ]
 
 
@@ -488,7 +493,7 @@ DUO_SHOTS = [
 #
 #   python3 AppStore/capture_screenshots.py --duo <udid>
 #
-# AppStore/screenshots/duo/inner-*.png 2007x2853, outer-*.png 1398x2034.
+# AppStore/screenshots/duo-upload/NN-{inner,outer}-*.png, numbered in display order.
 
 def capture_duo(udid):
     sys.path.insert(0, os.path.join(os.path.dirname(ROOT_REPO), "..", "studio", "duo", "tools"))
@@ -497,7 +502,7 @@ def capture_duo(udid):
                     "-configuration", "Debug", "-destination", f"platform=iOS Simulator,id={udid}",
                     "-derivedDataPath", DUO_DERIVED, "build"], check=True, capture_output=True)
     app = os.path.join(DUO_DERIVED, f"Build/Products/Debug-iphonesimulator/{SCHEME}.app")
-    problems = capture(udid, BUNDLE, app, os.path.join(ROOT, "screenshots", "duo"), DUO_SHOTS)
+    problems = capture(udid, BUNDLE, app, os.path.join(ROOT, "screenshots", "duo-upload"), DUO_SHOTS)
     for p in problems:
         print("PROBLEM", p)
     return 1 if problems else 0
