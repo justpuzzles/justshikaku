@@ -23,7 +23,7 @@ Local clones have two remotes: `origin` (justpuzzles, code) and `kaikunze`
 # 1.3: iPhone Duo (branch `duo`, draft 2026-11-21)
 
 Version 1.3 (build 11) on iPhone and iPad. Not uploaded.
-Screenshots: `AppStore/screenshots/duo/` (inner 2007×2853, outer 1398×2034).
+Screenshots: `AppStore/screenshots/duo-upload/`, numbered in display order (inner portrait + landscape, outer game, outer hint; dark like the listing, seeded session card). Upload: `studio/appstoreconnect/tools/duo_record.py shikaku` (see `studio/appstoreconnect/screenshots/DUO-MANIFEST.md`).
 
 What's New (draft):
 

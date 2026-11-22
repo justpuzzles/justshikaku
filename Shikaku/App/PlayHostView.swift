@@ -16,6 +16,9 @@ struct PlayHostView: View {
 
     @Environment(PuzzleCache.self) private var cache
     @Environment(MasteryTracker.self) private var mastery
+    #if DEBUG
+    @Environment(ProgressStore.self) private var progress
+    #endif
     @State private var game: ShikakuGame?
 
     var body: some View {
@@ -35,6 +38,9 @@ struct PlayHostView: View {
             let fresh = ShikakuGame(puzzle: result.puzzle, size: size, difficulty: difficulty)
             fresh.mastery = mastery
             #if DEBUG
+            if ScreenshotScene.current == .duo {
+                ScreenshotScene.seedRecords(progress: progress, mastery: mastery, size: size, difficulty: difficulty)
+            }
             ScreenshotScene.current?.stage(fresh, mastery: mastery)
             #endif
             game = fresh

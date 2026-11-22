@@ -25,6 +25,18 @@ enum ScreenshotScene: String, CaseIterable {
         }
     }
 
+    /// The Duo session card of a player some weeks in: a best time on this
+    /// board and the first two seals learned, instead of "none yet · 0 of 7".
+    static func seedRecords(progress: ProgressStore, mastery: MasteryTracker,
+                            size: BoardSize, difficulty: Difficulty) {
+        progress.recordSolve(size: size, difficulty: difficulty, seconds: 252, hintsUsed: 1)
+        for technique in Technique.allCases.prefix(2) {
+            for _ in 0..<MasteryTracker.learnedThreshold {
+                mastery.recordUnaidedPlacement(chain: [technique])
+            }
+        }
+    }
+
     /// Lays half the room (all of it for the win), corner to corner through
     /// the same input a remote uses, and for the hint climbs the ladder to
     /// the rung that draws the argument on the board.
