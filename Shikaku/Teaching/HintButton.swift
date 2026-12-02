@@ -35,6 +35,8 @@ struct HintButton: View {
         }
         .buttonStyle(QuietButtonStyle())
         .accessibilityLabel(game.activeHint == nil ? "Hint" : "More of the hint")
+        // ⇧⌘H on an iPad keyboard (BoardView bumps the counter).
+        .onChange(of: game.hintRequests) { advance() }
         #if os(macOS)
         // Game › Hint (⇧⌘H) climbs the same ladder.
         .focusedSceneValue(\.hintAction, BoardAction(enabled: !game.didWin, perform: advance))

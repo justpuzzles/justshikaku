@@ -197,3 +197,21 @@ Pro is 402×874 @3x.
   offered when a foreground window is ≥ 600pt on its short side (`BoardSizeOffer`), so an
   open iPhone Duo gets it. Scene `duo` = a 10×10 with a room half drawn through the corner
   input (pending corner + preview).
+
+## Hardware keys on iPhone and iPad (branch `keyboard-ipad`, 2026-11-28)
+
+The Mac has had board keys since the multiplatform work (`BoardKeyMonitor`, an
+`NSEvent` monitor). The iPad had none. `boardKeys(enabled:)` (was
+`macBoardKeys`) now adds a first-responder `BoardKeyCatcherView` on iOS that
+reads `pressesBegan`, maps each key to the Mac key code and goes through the
+same tested `BoardKey.from(keyCode:)`. It re-claims first responder on scene
+activation, window-key and `GCKeyboardDidConnect`, stands down under a sheet,
+and only an interactive board holds it (`enabled`). The cursor, its ring and
+the pointer hover ring are compiled for iOS too. ⌘Z and ⇧⌘H, which the
+Mac's menu bar owns, come to the board on iOS as `BoardKey.undo` and
+`.hint`. The board does them itself: ⌘Z calls `game.undo()`, and ⇧⌘H bumps
+`game.hintRequests`, which `HintButton` answers by climbing the ladder.
+SwiftUI focus (`.focusable()` + `.onKeyPress`) is not an option: Just Kakuro's
+iPad dropped every key with it, and no simulator showed it. Tests:
+`iPadKeyboardTests` (mapping), `KeyboardUITests` (keys and ⌘Z in a running
+app; XCUITest on iOS cannot send Escape or Backspace). Check on a real iPad.

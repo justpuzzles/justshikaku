@@ -27,7 +27,7 @@ struct BoardView: View {
     /// cursor.
     @FocusState private var focused: Cell?
     #endif
-    #if os(macOS)
+    #if os(macOS) || os(iOS)
     /// The cell under the pointer (a light ring) and the keyboard's cursor.
     @State private var hovered: Cell?
     @State private var cursor: Cell?
@@ -57,7 +57,7 @@ struct BoardView: View {
             .contentShape(Rectangle().inset(by: -touchOutset))
             .gesture(dragGesture(geo: geo))
             #endif
-            #if os(macOS)
+            #if os(macOS) || os(iOS)
             .onContinuousHover { phase in
                 switch phase {
                 case .active(let point): hovered = geo.cell(at: point)
@@ -65,7 +65,7 @@ struct BoardView: View {
                 }
             }
             .overlay(alignment: .topLeading) { pointerRings(geo: geo) }
-            .macBoardKeys { key in handle(key) }
+            .boardKeys(enabled: live) { key in handle(key) }
             #endif
         }
         .aspectRatio(1, contentMode: .fit)
@@ -155,7 +155,7 @@ struct BoardView: View {
     }
     #endif
 
-    #if os(macOS)
+    #if os(macOS) || os(iOS)
     /// A light ring under the pointer, a firm one on the keyboard's cursor.
     @ViewBuilder
     private func pointerRings(geo: BoardGeometry) -> some View {
@@ -202,6 +202,13 @@ struct BoardView: View {
             _ = game.assistiveRemove(at: cell)
         case .cancel:
             return game.cancelCorner() != .nothing
+        // iPhone and iPad only; the Mac's menu bar has these.
+        case .undo:
+            guard game.canUndo else { return false }
+            game.undo()
+        case .hint:
+            // The hint ladder lives in `HintButton`, which answers this.
+            game.hintRequests += 1
         }
         return true
     }
