@@ -13,18 +13,20 @@ WHAT NO OTHER SHIKAKU HAS
 
 WAYS TO PLAY
 
-Today's room is the same board for everyone, built around one named technique, with a streak and a seal for a full week. The Climb sends room after room up the difficulty ladder. Spot It serves ten real mid-game positions where one technique is the move. Timed drills take a technique's board cold, and you can ask for a whole board generated to need the technique you picked. The Climb and Spot It end on three wrong rectangles and neither has a clock, because accuracy is the game, not speed. Every mode explains itself: Learn lists them all, and each one carries the same explanation behind an info button.
+Today's room is the same board for everyone, built around one named technique, with a streak and a seal for a full week. The Climb sends room after room up the difficulty ladder. Spot It serves ten real mid-game positions where one technique is the move. Timed drills take a technique's board cold, and you can ask for a whole board generated to need the technique you picked. The Climb and Spot It end on three wrong rectangles and neither has a clock, because accuracy is the game, not speed. Every mode explains itself in Learn.
+
+Not sure where a mat goes? Lay it loosely and follow it: keep it if the room works out, or lift every loose mat at once if it breaks. Every past daily waits in a list, with your times.
 
 BUILT LIKE AN INSTRUMENT
 
-Drawing rectangles is the whole interface, so it has to be right: the drag anchors where your finger lands, a live count shows the cells you have against the cells you need, the board's border is forgiving to edge-of-screen fingers, and redrawing over a rectangle simply replaces it. Timed drills rehearse one technique on a cold board. Statistics show your streak, your solve history, and how your hint use falls as the techniques land.
+Drawing rectangles is the whole interface, so it has to be right: the drag anchors where your finger lands, a live count shows the cells you have against the cells you need, the board's border is forgiving to edge-of-screen fingers, and redrawing over a rectangle simply replaces it. Statistics show your streak, your solve history, and how your hint use falls as the techniques land.
 
 One committed look: a dark room, green rectangles, drawn digits. No themes, no confetti, and the only red in the game is the ink the teaching uses.
 
 FREE FOREVER
-The rules, the first two technique lessons, today's room with its streak and weekly seal, The Climb, 5x5 and 7x7 boards at every difficulty including the hardest, best times, and an error check.
+The rules, the first two technique lessons, today's room and the rest of this week's, with the streak and weekly seal, The Climb, 5x5 and 7x7 boards at every difficulty including the hardest, best times, and an error check.
 
 THE WHOLE ROOM, ONCE
-A single purchase adds the five remaining lessons, the timed drills and Spot It, the full hint ladder with the drawn argument, 10x10 and 12x12 boards, 15x15 on iPad, and the complete statistics. No subscription. No ads. Hints are never a currency.
+A single purchase adds the five remaining lessons, the timed drills and Spot It, loose mats for trying an idea, every past daily, the full hint ladder with the drawn argument, 10x10 and 12x12 boards, 15x15 on iPad, and the complete statistics. No subscription. No ads. Hints are never a currency.
 
 Built for iPhone and iPad. Everything works offline.

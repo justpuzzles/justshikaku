@@ -1,0 +1,27 @@
+NEW IN 1.3
+
+Trial mode ("Try an idea"): the Try button (dashed-square icon) beside Undo
+and Hint starts a trial. Mats laid after that are drawn loose (half colour,
+dashed edge) until the player keeps or discards them in the bar that
+appears; Discard restores the room exactly as it was. Part of the existing
+purchase de.kaikunze.shikaku.full: without it, Try opens the purchase sheet.
+
+Past dailies: "Past dailies" beside "This week" on the home screen lists
+every earlier daily. This week's days are free (as before, from the week
+strip); older rows show a lock and open the purchase sheet.
+
+A rating request (SKStoreReviewController via SwiftUI's requestReview) may
+appear after the win card of the fifth solved room, at most once per
+version, never during play.
+
+HOW TO REACH THE IN-APP PURCHASE
+
+iPhone and iPad: tap the gear (top right of the home screen), then
+"Unlock the whole room" above Restore. Or: home screen, tap "Past dailies",
+then any row with a lock. Or: start any room and tap Try.
+Mac: the gear in the window's toolbar, then "Unlock the whole room"; or
+click "Past dailies" and a locked row; or Game > Try an Idea (⌘T).
+Apple TV: scroll to the foot of the home column, select Settings, then
+"Unlock the whole room"; or select Try beside Undo in any room.
+Apple Vision Pro: pinch the gear (top right), then "Unlock the whole room";
+or pinch Try in any room.

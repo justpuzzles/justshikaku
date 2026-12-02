@@ -48,6 +48,17 @@ iPhone and iPad puzzle game (iOS 18.5+; Mac, Apple TV and Vision Pro on branch `
   - Screenshot scenes: `-ShikakuScreenshotScene <home|game|hint|lesson|win>`
     (`App/ScreenshotScene.swift`, DEBUG only), laid through the corner input.
 
+- **1.3 (branch `release-1.3`, 2026-12-02).** Trial mode: `ShikakuGame.beginTrial/keepTrial/discardTrial`
+  over `Engine/TrialSession.swift` (Hashi 1.3's type, PuzzleKit candidate); loose mats are
+  `board.mats(notIn: trial.base.board)`, drawn half-colour with a dashed `inkLine` edge (no new
+  hue); undo stops at the trial's start; no mastery credit inside a trial; a solving trial is kept.
+  Undo is a stack of whole `Position`s (board + history), not deltas. `GameSnapshot` carries
+  optional `history`/`undo` (last `savedUndoLimit`)/`creditedClues`/`trial`, so 1.2 saves still
+  decode. Dailies save per day (`shikaku.dailySaves.v2`, migrated from the single v1 slot, at most
+  `dailySaveLimit`). Past dailies (`App/DailyArchiveView.swift`): this week free, older days
+  `FeatureGate.isDailyArchiveAvailable`. `ReviewPrompt` after the win card (not on tvOS).
+  Debug scenes `trial`, `archive`.
+
 ## Build & test
 
 ```bash
