@@ -85,11 +85,32 @@ def notes_for(platform):
     old = call("GET", f"appStoreVersions/{previous(platform)}/appStoreReviewDetail", ok=False)
     base = (old.get("data") or {}).get("attributes", {}).get("notes") or text("review-notes.txt")
     base = re.split(r"\n\s*NEW IN 1\.1\b", base)[0].rstrip()
+    # Sections that 1.3 makes stale or repeats (and the notes must fit 4000):
+    # the 1.0 resubmission story, "first release on this platform", and the
+    # purchase steps the addendum now gives for every platform.
+    for heading in ("WHAT CHANGED SINCE THE PREVIOUS SUBMISSION", "SAME APP, SAME PURCHASE",
+                    "HOW TO REACH THE IN-APP PURCHASE ON APPLE VISION PRO"):
+        base = re.sub(r"\n?" + re.escape(heading) + r"\n.*?(?=\n[A-Z][A-Z ,()0-9.-]+\n|\Z)", "",
+                      base, flags=re.S)
     add = text("review-notes-1.3-addendum.txt")
     if platform == "TV_OS":
         # Apple TV never asks for a rating (no review prompt on tvOS).
         add = re.sub(r"\n\nA rating request.*?never during play\.", "", add, flags=re.S)
-    return base + "\n\n" + add
+    # Only this platform's purchase steps.
+    label = {"IOS": "iPhone and iPad:", "MAC_OS": "Mac:", "TV_OS": "Apple TV:",
+             "VISION_OS": "Apple Vision Pro:"}[platform]
+    head, steps = add.split("HOW TO REACH THE IN-APP PURCHASE\n\n")
+    blocks = re.split(r"\n(?=(?:iPhone and iPad|Mac|Apple TV|Apple Vision Pro):)", steps)
+    add = head + "HOW TO REACH THE IN-APP PURCHASE\n\n" + next(b for b in blocks if b.startswith(label))
+    notes = base + "\n\n" + add
+    if len(notes) > 4000:
+        # The 1.0 feature list is the longest part and the listing says it all.
+        notes = re.sub(r"WHAT THE APP IS\n.*?(?=\nPURCHASE MODEL)",
+                       "WHAT THE APP IS\n\nA Shikaku app with a named-technique curriculum: seven lessons, "
+                       "hints that draw the solver's argument, a technique-tied daily, mastery checked "
+                       "against the solver, drills, The Climb and Spot It. Every board has exactly one "
+                       "solution reachable by the taught techniques.\n", notes, flags=re.S)
+    return notes
 
 
 def step_text():

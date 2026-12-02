@@ -29,5 +29,23 @@ Branch `release-1.3` (local): `duo` + `keyboard-ipad` (both on top of `multiplat
 3. Kai: device check of the iPad keyboard; look at trial mode on Mac and TV; say "submit Shikaku".
 4. After release: merge `release-1.3` into `main`, push to origin (justpuzzles).
 
-## State
-(filled in as staged)
+## State (2026-12-02)
+
+Build 1.3 (11) uploaded on all four, VALID, attached. Texts, Duo set and the trial shot staged.
+Every draft passes the gate; nothing submitted. Release after approval.
+
+| Platform | Version | Draft |
+|---|---|---|
+| iOS | 32eefbcb-5f36-4fa2-8e05-9e971a35002a | bdc3c6a8-bd74-497c-830c-036a486bf51d |
+| Mac | f6057631-02d1-4718-ada8-c0b85f0f0395 | 586462e9-c7f6-499a-9c25-a21d083904ca |
+| TV | 4970638d-91fb-440c-9900-6e279ebf9274 | fa37e158-089e-49e8-ba5d-6ad6c3ef9b4a |
+| Vision | cdf71928-a898-404d-b6fe-cd58902a194e | ae52b17e-1466-479d-9219-be2ac513779c |
+
+Review notes: the previous version's per platform, minus the 1.0 resubmission story, "first
+release on this platform" and Vision's old purchase steps, plus the addendum with only that
+platform's purchase taps (all under 4000; Mac 3881).
+
+Tests: 105 unit tests on iPhone and iPad 18.5; 9 accessibility audits and the keyboard UI test on
+iPad; engine harness 3760 checks; Mac, tvOS and visionOS build. Seen in the simulator: trial
+mode, the archive (free and unlocked), Home's "Past dailies", the win card with Next room.
+Not seen: trial mode by hand on Mac and Apple TV; the keyboard on a real iPad.
