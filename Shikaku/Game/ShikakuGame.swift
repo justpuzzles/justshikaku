@@ -94,6 +94,9 @@ final class ShikakuGame {
     /// a view because the board's ArgumentOverlay draws it against
     /// BoardGeometry. Any committed mat dismisses it — the board moved on.
     var activeHint: Hint?
+    /// Bumped by ⇧⌘H on an iPad keyboard; `HintButton` climbs the ladder on
+    /// each change (the Mac's Game ▸ Hint calls it directly).
+    var hintRequests = 0
 
     func dragChanged(anchor: Cell, current cell: Cell) {
         if dragAnchor == nil {
