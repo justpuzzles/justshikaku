@@ -37,6 +37,22 @@ struct WeekView: View {
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("Week finished")
                 }
+                // Every earlier daily (1.3): this week stays free, older
+                // days are part of the unlock.
+                Button {
+                    path.append(.dailyArchive)
+                } label: {
+                    HStack(spacing: 2) {
+                        Text("Past dailies")
+                        Image(systemName: "chevron.right").imageScale(.small)
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.inkSoft)
+                    .frame(minHeight: Metrics.target(44))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.tile)
+                .padding(.leading, Layout.s2)
             }
             // 44pt touch targets on a 2pt gap; the drawn slot is 34pt.
             HStack(spacing: Metrics.minTarget > 44 || Metrics.isTelevision ? Layout.s2 : 2) {

@@ -15,6 +15,15 @@ nonisolated struct GameSnapshot: Codable, Sendable, Equatable {
     var sizeRaw: Int
     var difficultyRaw: Int
     var hintsUsed: Int
+    // 1.3: optional so 1.1 and 1.2 saves still decode.
+    /// The solve so far, for the replay after the win.
+    var history: [ShikakuGame.SolveMove]? = nil
+    /// The last undo steps (at most `ShikakuGame.savedUndoLimit`).
+    var undo: [ShikakuGame.Position]? = nil
+    /// Clues already credited toward mastery (anti-farming across a resume).
+    var creditedClues: [Int]? = nil
+    /// An open trial (`TrialSession`).
+    var trial: TrialSession<ShikakuGame.Position>? = nil
 }
 
 /// Today's room, left half-finished. Its own slot, keyed by the day: the
@@ -55,7 +64,11 @@ final class ProgressStore {
     private enum Key {
         static let settings = "shikaku.settings.v1"
         static let saveGame = "shikaku.saveGame.v1"
+        /// 1.1–1.2: one slot for whichever day was played last. Read once
+        /// and moved into `dailySaves`.
         static let dailySave = "shikaku.dailySave.v1"
+        /// 1.3: a slot per day.
+        static let dailySaves = "shikaku.dailySaves.v2"
         static let stats = "shikaku.stats.v1"
         static let bestTimes = "shikaku.bestTimes.v1"
         static let mastery = "shikaku.mastery.v1"
@@ -121,7 +134,11 @@ final class ProgressStore {
     /// reading UserDefaults inside a view body never invalidates it. This is
     /// the family invariant; do not turn it into a computed defaults read.
     private(set) var savedGame: GameSnapshot?
-    private(set) var dailySave: DailySave?
+    /// Half-finished dailies, one per day, the most recently played last.
+    private(set) var dailySaves: [DailySave] = []
+    /// Days kept at once: the week strip and the archive rarely leave more
+    /// than a few rooms open.
+    static let dailySaveLimit = 8
     private(set) var lastPlayed: GameChoice?
     private(set) var mastery = MasteryState()
     /// PuzzleKit's record since 1.2, under the 1.1 key. 1.1 stored whole
@@ -148,7 +165,13 @@ final class ProgressStore {
         stats = load(Stats.self, key: Key.stats) ?? Stats()
         settings = load(Settings.self, key: Key.settings) ?? Settings()
         savedGame = load(GameSnapshot.self, key: Key.saveGame)
-        dailySave = load(DailySave.self, key: Key.dailySave)
+        if let saves = load([DailySave].self, key: Key.dailySaves) {
+            dailySaves = saves
+        } else if let old = load(DailySave.self, key: Key.dailySave) {
+            dailySaves = [old]
+            save(dailySaves, key: Key.dailySaves)
+            defaults.removeObject(forKey: Key.dailySave)
+        }
         lastPlayed = load(GameChoice.self, key: Key.lastPlayed)
         mastery = load(MasteryState.self, key: Key.mastery) ?? MasteryState()
         daily = load(DailyRecord.self, key: Key.daily) ?? DailyRecord()
@@ -280,27 +303,33 @@ final class ProgressStore {
 
     // MARK: - Daily save
 
-    /// `hasProgress: false` (a room opened and left without a mat) keeps
-    /// whatever the slot holds. 1.1 wrote unconditionally, so a look at
-    /// another day's room from the week view replaced a half-finished daily.
-    /// PuzzleKit's `SaveSlots` rule; the slot itself stays Shikaku's, keyed
-    /// by day.
+    /// `hasProgress: false` (a room opened and left without a mat) writes
+    /// nothing unless that day already has a save (its clock moves on).
+    /// Each day has its own slot since 1.3: until then one slot served every
+    /// day, so a mat on Monday's room replaced today's half-finished board.
     func saveDaily(_ snapshot: GameSnapshot, day: DayKey, hasProgress: Bool = true) {
-        guard hasProgress || dailySave?.day == day else { return }
-        dailySave = DailySave(day: day, snapshot: snapshot)
-        save(dailySave, key: Key.dailySave)
+        let existing = dailySaves.firstIndex { $0.day == day }
+        guard hasProgress || existing != nil else { return }
+        if let existing { dailySaves.remove(at: existing) }
+        dailySaves.append(DailySave(day: day, snapshot: snapshot))
+        if dailySaves.count > Self.dailySaveLimit {
+            dailySaves.removeFirst(dailySaves.count - Self.dailySaveLimit)
+        }
+        save(dailySaves, key: Key.dailySaves)
     }
 
-    /// The half-finished board for `day`, or nil when the slot holds another
-    /// day or the day is already finished (a finished day replays fresh).
+    /// The half-finished board for `day`, or nil when there is none or the
+    /// day is already finished (a finished day replays fresh).
     func dailySnapshot(for day: DayKey) -> GameSnapshot? {
-        guard let dailySave, dailySave.day == day, !hasCompletedDaily(day) else { return nil }
-        return dailySave.snapshot
+        guard !hasCompletedDaily(day) else { return nil }
+        return dailySaves.last { $0.day == day }?.snapshot
     }
 
-    func clearDailySave() {
-        dailySave = nil
-        defaults.removeObject(forKey: Key.dailySave)
+    /// Drops one day's save (that day was just finished).
+    func clearDailySave(for day: DayKey) {
+        guard dailySaves.contains(where: { $0.day == day }) else { return }
+        dailySaves.removeAll { $0.day == day }
+        save(dailySaves, key: Key.dailySaves)
     }
 
     // MARK: - Mastery (used by MasteryTracker)

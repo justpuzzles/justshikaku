@@ -16,6 +16,10 @@ struct BoardAction: Equatable {
 extension FocusedValues {
     @Entry var undoAction: BoardAction?
     @Entry var hintAction: BoardAction?
+    /// Trial mode (1.3): begin, keep, discard.
+    @Entry var tryAction: BoardAction?
+    @Entry var keepTrialAction: BoardAction?
+    @Entry var discardTrialAction: BoardAction?
 }
 
 #if os(macOS)
@@ -25,6 +29,9 @@ extension FocusedValues {
 struct GameCommands: Commands {
     @FocusedValue(\.undoAction) private var undo
     @FocusedValue(\.hintAction) private var hint
+    @FocusedValue(\.tryAction) private var tryIdea
+    @FocusedValue(\.keepTrialAction) private var keepTrial
+    @FocusedValue(\.discardTrialAction) private var discardTrial
 
     var body: some Commands {
         // One room, one window: two windows would share one save slot.
@@ -38,6 +45,16 @@ struct GameCommands: Commands {
             Button("Hint") { hint?.perform() }
                 .keyboardShortcut("h", modifiers: [.command, .shift])
                 .disabled(!(hint?.enabled ?? false))
+            Divider()
+            Button("Try an Idea") { tryIdea?.perform() }
+                .keyboardShortcut("t")
+                .disabled(!(tryIdea?.enabled ?? false))
+            Button("Keep the Idea") { keepTrial?.perform() }
+                .keyboardShortcut(.return, modifiers: .command)
+                .disabled(!(keepTrial?.enabled ?? false))
+            Button("Discard the Idea") { discardTrial?.perform() }
+                .keyboardShortcut(.delete, modifiers: .command)
+                .disabled(!(discardTrial?.enabled ?? false))
         }
     }
 }

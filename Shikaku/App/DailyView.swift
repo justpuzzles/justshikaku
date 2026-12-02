@@ -107,11 +107,7 @@ struct DailyHostView: View {
             let day = day
             // Left half-finished earlier today: pick it up, clock and all.
             if let saved = progress.dailySnapshot(for: day) {
-                let plan = DailySeed.spec(for: day)
-                let resumed = ShikakuGame(puzzle: saved.puzzle, size: plan.size,
-                                          difficulty: plan.difficulty, board: saved.board,
-                                          elapsedSeconds: saved.elapsedSeconds,
-                                          hintsUsed: saved.hintsUsed, dailyDay: day)
+                let resumed = ShikakuGame(snapshot: saved, dailyDay: day)
                 resumed.mastery = mastery
                 game = resumed
                 return

@@ -110,14 +110,51 @@ import Testing
             difficultyRaw: Difficulty.gentle.rawValue, hintsUsed: 0)
         store.saveDaily(snapshot, day: monday)
         store.saveDaily(snapshot, day: tuesday, hasProgress: false)
-        #expect(store.dailySave?.day == monday)
+        #expect(store.dailySaves.map(\.day) == [monday])
         // The same day without progress still writes (its clock moves on).
         var later = snapshot
         later.elapsedSeconds = 90
         store.saveDaily(later, day: monday, hasProgress: false)
         #expect(store.dailySnapshot(for: monday)?.elapsedSeconds == 90)
         store.saveDaily(snapshot, day: tuesday, hasProgress: true)
-        #expect(store.dailySave?.day == tuesday)
+        // 1.3: Tuesday gets its own slot; Monday's board survives.
+        #expect(store.dailySnapshot(for: tuesday) != nil)
+        #expect(store.dailySnapshot(for: monday)?.elapsedSeconds == 90)
+    }
+
+    /// A 1.2 save (one slot) moves into the per-day slots on first launch.
+    @Test func theOldSingleDailySlotMigrates() throws {
+        let name = "daily-migrate-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        let day = DayKey(year: 2026, month: 11, day: 9)
+        let lesson = TutorialPuzzles.lesson(for: .onlyFit)
+        let old = DailySave(day: day, snapshot: GameSnapshot(
+            puzzle: lesson.puzzle, board: lesson.startingBoard, elapsedSeconds: 42,
+            sizeRaw: BoardSize.five.rawValue, difficultyRaw: Difficulty.gentle.rawValue, hintsUsed: 1))
+        defaults.set(try JSONEncoder().encode(old), forKey: "shikaku.dailySave.v1")
+        let store = ProgressStore(userDefaults: defaults)
+        #expect(store.dailySnapshot(for: day)?.elapsedSeconds == 42)
+        #expect(defaults.data(forKey: "shikaku.dailySave.v1") == nil)
+        #expect(ProgressStore(userDefaults: defaults).dailySnapshot(for: day)?.elapsedSeconds == 42)
+    }
+
+    /// The slots keep the most recently played days.
+    @Test func dailySlotsAreCapped() {
+        let store = freshStore()
+        let lesson = TutorialPuzzles.lesson(for: .onlyFit)
+        let snapshot = GameSnapshot(
+            puzzle: lesson.puzzle, board: lesson.startingBoard, elapsedSeconds: 5,
+            sizeRaw: BoardSize.five.rawValue, difficultyRaw: Difficulty.gentle.rawValue, hintsUsed: 0)
+        var day = DayKey(year: 2026, month: 11, day: 1)
+        var days: [DayKey] = []
+        for _ in 0..<(ProgressStore.dailySaveLimit + 3) {
+            store.saveDaily(snapshot, day: day)
+            days.append(day)
+            day = day.next()
+        }
+        #expect(store.dailySaves.count == ProgressStore.dailySaveLimit)
+        #expect(store.dailySnapshot(for: days[0]) == nil)
+        #expect(store.dailySnapshot(for: days[days.count - 1]) != nil)
     }
 
     /// The week is pure date arithmetic now: Monday to Sunday across a DST
@@ -156,8 +193,9 @@ import Testing
         #expect(store.dailySnapshot(for: DayKey(year: 2026, month: 11, day: 7)) == nil)
         store.recordDailyCompleted(day: today, seconds: 120)
         #expect(store.dailySnapshot(for: today) == nil, "a finished day replays fresh")
-        store.clearDailySave()
-        #expect(store.dailySave == nil)
+        store.saveDaily(snapshot, day: today.next())
+        store.clearDailySave(for: today)
+        #expect(store.dailySaves.map(\.day) == [today.next()], "clearing one day keeps the others")
     }
 
     @Test func consecutiveDaysGrowTheStreak() {
