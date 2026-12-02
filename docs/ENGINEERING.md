@@ -215,3 +215,27 @@ SwiftUI focus (`.focusable()` + `.onKeyPress`) is not an option: Just Kakuro's
 iPad dropped every key with it, and no simulator showed it. Tests:
 `iPadKeyboardTests` (mapping), `KeyboardUITests` (keys and ⌘Z in a running
 app; XCUITest on iOS cannot send Escape or Backspace). Check on a real iPad.
+
+
+## 1.3: trial mode, whole-position undo, saves that keep history (2026-12-02)
+
+- **Undo was a delta log and lost things.** `.commit(added:removed:)` restored the displaced
+  mats to the board but not their history entries (the replay then missed a mat and never
+  reached the solved board), never restored hint claims under a new mat, and a lifted mat came
+  back as `hinted: true`. Undo is now a stack of whole positions (board + history). A 15×15
+  board with 60 entries is still a small JSON blob; only the last `savedUndoLimit` go into a save.
+- **Saves carried only the board.** A resumed room had no undo, an empty replay start, and lost
+  `creditedClues` (leave, resume, relay = credit again). The new fields are optionals so a 1.2
+  save decodes; never make them non-optional.
+- **One daily slot for every day.** A mat on Monday's room replaced today's half-finished board,
+  and any daily win cleared whichever day the slot held. Slots are per day now.
+- **Stale drag corner.** SwiftUI drops `onEnded` when a drag is interrupted (Control Center, a
+  call). `dragChanged` now treats a different start cell as a new drag; GameView also cancels on
+  scene inactivity.
+- **Clock.** It ran while inactive (and on the Mac in the background); `isTimerRunning` follows
+  `scenePhase` and `NSApplication` (de)activation.
+- **Share card.** `ImageRenderer` has no colour scheme of its own: the card rendered light in a
+  dark-only app. It gets `.environment(\.colorScheme, .dark)`.
+- **Trial mode.** Generic `TrialSession<Position>` = base position + undo depth. Discard restores
+  the base and truncates undo; Keep forgets the session. A trial whose start falls off the saved
+  undo is saved as kept (it could not be discarded faithfully after a resume).

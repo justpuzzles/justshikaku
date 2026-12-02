@@ -10,15 +10,21 @@ final class KeyboardUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-uiTestResetState", "-ShikakuScreenshotScene", "game"]
         app.launch()
-        // The scene's board has a 1×5 mat ending at the top-right clue.
-        let clue = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Row 1, column 7,'")).firstMatch
-        XCTAssertTrue(clue.waitForExistence(timeout: 15))
-        let before = clue.label
-        XCTAssertTrue(before.contains("rectangle"), "the scene starts with a mat there: \(before)")
+        // The scene's room is generated, so find any cell under a mat
+        // rather than assuming one.
+        let covered = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Row ' AND label CONTAINS 'rectangle'")).firstMatch
+        XCTAssertTrue(covered.waitForExistence(timeout: 15), "the scene starts with mats laid")
+        let before = covered.label
+        let numbers = before.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
+        XCTAssertGreaterThanOrEqual(numbers.count, 2)
+        let row = numbers[0], column = numbers[1]
+        let clue = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Row \(row), column \(column),")).firstMatch
 
-        // The first arrow puts the cursor on the top-left cell; six more walk
-        // it to the clue. Space twice on one cell is a tap: it lifts the mat.
-        for _ in 0..<7 { app.typeKey(.rightArrow, modifierFlags: []) }
+        // The first arrow puts the cursor on the top-left cell; then walk to
+        // the covered cell. Space twice on one cell is a tap: it lifts the mat.
+        app.typeKey(.rightArrow, modifierFlags: [])
+        for _ in 1..<column { app.typeKey(.rightArrow, modifierFlags: []) }
+        for _ in 1..<row { app.typeKey(.downArrow, modifierFlags: []) }
         app.typeKey(" ", modifierFlags: [])
         app.typeKey(" ", modifierFlags: [])
         let lifted = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != %@", before), object: clue)

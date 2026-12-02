@@ -20,7 +20,7 @@ In the next release, once the app's page exists at justpuzzles.app/shikaku/
 Local clones have two remotes: `origin` (justpuzzles, code) and `kaikunze`
 (kkai, the old pages). Push code to `origin` only.
 
-# 1.3: iPhone Duo (branch `duo`, draft 2026-11-21)
+# 1.3: iPhone Duo (branch `duo`, draft 2026-11-21; folded into release-1.3, see SUBMISSION-1.3.md)
 
 Version 1.3 (build 11) on iPhone and iPad. Not uploaded.
 Screenshots: `AppStore/screenshots/duo-upload/`, numbered in display order (inner portrait + landscape, outer game, outer hint; dark like the listing, seeded session card). Upload: `studio/appstoreconnect/tools/duo_record.py shikaku` (see `studio/appstoreconnect/screenshots/DUO-MANIFEST.md`).

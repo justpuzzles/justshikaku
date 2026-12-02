@@ -1,0 +1,7 @@
+Try an idea. Not sure where a mat goes? Pinch Try and lay it loosely: loose mats are drawn half-pressed with a dashed edge, so you can follow a guess and see where it leads. Keep it if the room works out; if it breaks, Discard lifts every loose mat at once and the room is as you left it. Part of the full game.
+
+Past dailies. Every daily since Just Shikaku began, each built around its technique, with your time beside the ones you finished. This week's rooms stay free; older ones come with the full game.
+
+Next room. After a free-play win, the next room of the same size and difficulty is one pinch away.
+
+Fixes: a game you come back to keeps its undo and its replay; undoing a redrawn mat no longer drops it from the replay; each day of the week keeps its own half-finished daily; the clock stops while Just Shikaku is in the background; the shared daily card is dark like the app.

@@ -1,1 +1,1 @@
-shikaku,rectangles,sikaku,daily,technique,teach,solver,japanese,nikoli,area,calm,one purchase
+rectangle,logic puzzle,sikaku,brain training,divide,number,japanese,daily,offline,tutorial,relax
