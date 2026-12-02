@@ -6,7 +6,7 @@ import SwiftUI
 /// `duo` is a 10×10 with a room being drawn, for the iPhone Duo's inner display.
 /// Debug builds only, like the unlock flag (`ReleaseBuildTests`).
 enum ScreenshotScene: String, CaseIterable {
-    case home, game, hint, lesson, win, duo
+    case home, game, hint, lesson, win, duo, trial, archive
 
     static var current: ScreenshotScene? {
         let args = ProcessInfo.processInfo.arguments
@@ -18,7 +18,8 @@ enum ScreenshotScene: String, CaseIterable {
     var initialPath: [Route] {
         switch self {
         case .home: []
-        case .game, .hint, .win: [.play(size: .seven, difficulty: .steady)]
+        case .game, .hint, .win, .trial: [.play(size: .seven, difficulty: .steady)]
+        case .archive: [.dailyArchive]
         case .duo: [.play(size: .ten, difficulty: .steady)]
         // The second technique: its lesson draws a real argument.
         case .lesson: [.lesson(Technique.allCases[min(1, Technique.allCases.count - 1)])]
@@ -56,6 +57,14 @@ enum ScreenshotScene: String, CaseIterable {
             // preview, which is what a finger mid-drag shows.
             game.pressCorner(Cell(row: next.minRow, col: next.minCol))
             game.cornerCursor(at: Cell(row: next.maxRow, col: next.maxCol))
+        }
+        // Trial mode (1.3): three loose mats laid after the trial began.
+        if self == .trial {
+            game.beginTrial()
+            for room in rooms.dropFirst(laid).sorted(by: { $0.area > $1.area }).prefix(3) {
+                _ = game.assistiveCorner(Cell(row: room.minRow, col: room.minCol))
+                _ = game.assistiveCorner(Cell(row: room.maxRow, col: room.maxCol))
+            }
         }
         guard self == .hint else { return }
         let engine = HintEngine()
