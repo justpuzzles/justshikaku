@@ -80,7 +80,7 @@ enum BoardSpeech {
         }
         if let placed = game.board.coveringRect(of: cell) {
             let value = game.puzzle.clues[placed.clueIndex].value
-            var mat = "in a \(shape(placed.rect)) rectangle for the \(value)"
+            var mat = "in a \(game.isLoose(placed) ? "loose " : "")\(shape(placed.rect)) rectangle for the \(value)"
             if game.areaConflict(placed) {
                 mat += ", which holds \(placed.rect.area) cells instead of \(value)"
             } else if showMistakes && game.isWrong(placed) {

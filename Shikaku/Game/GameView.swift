@@ -9,17 +9,32 @@
 //
 
 import SwiftUI
+#if !os(tvOS)
+import StoreKit
+#endif
 
 struct GameView: View {
     let game: ShikakuGame
+    /// Free play only: the win card's "Next room" asks the host for a fresh
+    /// board of the same size and tier. nil for the daily and technique rooms,
+    /// whose next board is not "another one like this".
+    var onNext: (() -> Void)? = nil
 
     @Environment(ProgressStore.self) private var progress
     @Environment(PuzzleCache.self) private var cache
     @Environment(TodayClock.self) private var clock
+    @Environment(EntitlementStore.self) private var entitlements
+    @Environment(PaywallPresenter.self) private var paywall
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
 
     @State private var wasRecord = false
+    #if !os(tvOS)
+    @Environment(\.requestReview) private var requestReview
+    #endif
+    /// Set by a win that earned the rating request; asked once the win card
+    /// has gone (`ReviewPrompt`).
+    @State private var pendingReview = false
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -54,9 +69,13 @@ struct GameView: View {
                     // Docked directly above the controls rather than floating
                     // under the board: the rail then appears in the same place
                     // every time instead of shunting the room up the screen.
-                    roomTalk(roomy: roomy)
-                        .animation(Motion.chrome, value: game.activeHint)
-                        .duoRole(.panel)
+                    VStack(spacing: 0) {
+                        if game.isTrying { TrialBar(game: game) }
+                        roomTalk(roomy: roomy)
+                    }
+                    .animation(Motion.chrome, value: game.activeHint)
+                    .animation(Motion.chrome, value: game.isTrying)
+                    .duoRole(.panel)
                     // Not at accessibility sizes: the column keeps its room
                     // for the hint and the tiles.
                     if (wide || fold != nil) && !typeSize.isAccessibilitySize {
@@ -76,6 +95,7 @@ struct GameView: View {
                 RoomBoard(game: game)
                 VStack(alignment: .leading, spacing: Layout.s4) {
                     header
+                    if game.isTrying { TrialBar(game: game) }
                     HintBanner(game: game)
                         .animation(Motion.chrome, value: game.activeHint)
                     Spacer(minLength: 0)
@@ -97,8 +117,9 @@ struct GameView: View {
             .padding(Layout.s5)
             #endif
             if game.didWin {
-                WinOverlay(game: game, wasRecord: wasRecord) {
-                    dismiss()
+                WinOverlay(game: game, wasRecord: wasRecord,
+                           next: onNext.map { next in { leaveWin(then: next) } }) {
+                    leaveWin { dismiss() }
                 }
                 .transition(.opacity)
             }
@@ -110,6 +131,12 @@ struct GameView: View {
         // Edit › Undo Mat (⌘Z) takes back the last mat.
         .focusedSceneValue(\.undoAction, BoardAction(enabled: game.canUndo && !game.didWin,
                                                       perform: { game.undo() }))
+        .focusedSceneValue(\.tryAction, BoardAction(enabled: !game.isTrying && !game.didWin,
+                                                     perform: beginTrial))
+        .focusedSceneValue(\.keepTrialAction, BoardAction(enabled: game.isTrying,
+                                                           perform: { game.keepTrial() }))
+        .focusedSceneValue(\.discardTrialAction, BoardAction(enabled: game.isTrying,
+                                                              perform: { game.discardTrial() }))
         #endif
         .task(id: game.didWin) {
             guard game.didWin else { return }
@@ -122,7 +149,7 @@ struct GameView: View {
                 // and never owned the save slot.
                 progress.recordDailyCompleted(day: day, seconds: game.elapsedSeconds)
                 progress.awardWeekIfComplete(containing: day)
-                progress.clearDailySave()
+                progress.clearDailySave(for: day)
             } else {
                 progress.clearSavedGame()
                 wasRecord = progress.recordSolve(
@@ -130,6 +157,9 @@ struct GameView: View {
                     seconds: game.elapsedSeconds, hintsUsed: game.hintsUsed)
                 cache.warm(size: game.size, tier: game.difficulty)
             }
+            #if !os(tvOS)
+            if !ReviewPrompt.isSuppressed, ReviewPrompt.recordWin() { pendingReview = true }
+            #endif
         }
         .task {
             // One warm pass for "next puzzle" while the player thinks.
@@ -143,8 +173,23 @@ struct GameView: View {
         // only (the family invariant).
         .onChange(of: game.board) { persist() }
         .onChange(of: scenePhase) {
-            if scenePhase != .active { persist() }
+            // The clock only runs while the room is in front: 1.2 kept
+            // counting under Control Center, in the app switcher and, on the
+            // Mac, the whole time the app sat in the background.
+            game.isTimerRunning = scenePhase == .active
+            if scenePhase != .active {
+                game.dragCancelled()
+                persist()
+            }
         }
+        #if os(macOS)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
+            game.isTimerRunning = false
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            game.isTimerRunning = scenePhase == .active
+        }
+        #endif
         .onDisappear { persist() }
     }
 
@@ -159,6 +204,22 @@ struct GameView: View {
             guard game.hasMoves || progress.savedGame?.puzzle == game.puzzle else { return }
             progress.save(game.snapshot)
         }
+    }
+
+    /// Leaves the win card, then asks for a rating if this win earned it:
+    /// after the card, so the system sheet never covers the stamp.
+    private func leaveWin(then action: () -> Void) {
+        action()
+        #if !os(tvOS)
+        guard pendingReview else { return }
+        pendingReview = false
+        let ask = requestReview
+        Task {
+            try? await Task.sleep(for: .milliseconds(700))
+            ReviewPrompt.markAsked()
+            ask()
+        }
+        #endif
     }
 
     private var header: some View {
@@ -186,8 +247,11 @@ struct GameView: View {
     private var headerLabel: String {
         if let day = game.dailyDay {
             // A room opened from the week strip is that day's, not today's.
+            // Older than this week (from the archive): its date.
             let name = day == clock.today ? "Today's room"
-                : day.date().formatted(.dateTime.weekday(.wide)) + "'s room"
+                : DailyArchive.isFree(day, today: clock.today)
+                    ? day.date().formatted(.dateTime.weekday(.wide)) + "'s room"
+                    : "Room of " + day.date().formatted(.dateTime.day().month(.abbreviated))
             return "\(name) · \(game.size.label)"
         }
         if let technique = game.featuring {
@@ -240,10 +304,39 @@ struct GameView: View {
 
             if !roomy { Spacer() }
 
+            if !game.isTrying {
+                tryButton(roomy: roomy)
+            }
+
             HintButton(game: game, roomy: roomy)
         }
         .padding(.horizontal, roomy ? Layout.s4 : Layout.s5)
         .padding(.bottom, Layout.s3)
+    }
+
+    /// Trial mode: lay the next mats loosely. Free players see it too; the
+    /// tap opens the paywall (a gated control is never disabled).
+    private func tryButton(roomy: Bool) -> some View {
+        Button(action: beginTrial) {
+            if roomy {
+                ToolTile(title: "Try", systemImage: "square.dashed")
+            } else {
+                Label("Try", systemImage: "square.dashed")
+                    .toolLabel()
+                    .frame(minWidth: Metrics.minTarget, minHeight: Metrics.minTarget)
+            }
+        }
+        .buttonStyle(QuietButtonStyle())
+        .accessibilityLabel("Try an idea")
+        .accessibilityHint("Mats you lay next are loose, until you keep or discard them")
+    }
+
+    private func beginTrial() {
+        guard FeatureGate.isTrialAvailable(unlocked: entitlements.isUnlocked) else {
+            paywall.present(.trialMode)
+            return
+        }
+        game.beginTrial()
     }
 
     /// What the room has to say: the hint rung when there is one, otherwise,
@@ -268,6 +361,8 @@ struct GameView: View {
 private struct WinOverlay: View {
     let game: ShikakuGame
     let wasRecord: Bool
+    /// "Next room" for free play; nil elsewhere.
+    let next: (() -> Void)?
     let done: () -> Void
 
     @State private var stamped = false
@@ -276,8 +371,26 @@ private struct WinOverlay: View {
     @Environment(ProgressStore.self) private var progress
 
     var body: some View {
+        // At accessibility text sizes the card is taller than a phone: it
+        // scrolls instead of squeezing the buttons off the bottom.
+        ViewThatFits(in: .vertical) {
+            card
+            ScrollView { card.padding(.top, Layout.s6) }
+        }
+        .boardColumn()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Theme.floor.opacity(0.94).ignoresSafeArea())
+        .onAppear(perform: appear)
+        .accessibilityAddTraits(.isModal)
+        // Keyed on the text: the daily is recorded by GameView's own win task,
+        // which can land after this appears, and the streak and week seal
+        // on the card must be the recorded ones.
+        .task(id: game.dailyDay.map(shareText)) { await renderShareImage() }
+    }
+
+    private var card: some View {
         VStack(spacing: Layout.s4) {
-            Spacer()
+            Spacer(minLength: 0)
             stamp
             Text("The room is finished.")
                 .font(.subheadline)
@@ -296,45 +409,54 @@ private struct WinOverlay: View {
                 shareButton(day)
             }
             #endif
-            Spacer()
-            Button("Done") { done() }
-                .buttonStyle(PrimaryButtonStyle())
-                .padding(.horizontal, Layout.s6)
-                .padding(.bottom, Layout.s6)
-        }
-        .boardColumn()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Theme.floor.opacity(0.94).ignoresSafeArea())
-        .onAppear {
-            // Under Reduce Motion the stamp is simply there: no swing, no
-            // scale, no fade.
-            if reduceMotion { stamped = true } else {
-                withAnimation(Motion.winSweep) { stamped = true }
+            Spacer(minLength: Layout.s4)
+            // Another room is what most players want after a free-play win, so
+            // it is the primary button; Done goes back to the menu.
+            VStack(spacing: Layout.s3) {
+                if let next {
+                    Button("Next room") { next() }
+                        .buttonStyle(PrimaryButtonStyle())
+                    Button("Done") { done() }
+                        .buttonStyle(QuietButtonStyle())
+                        .frame(minHeight: Metrics.minTarget)
+                } else {
+                    Button("Done") { done() }
+                        .buttonStyle(PrimaryButtonStyle())
+                }
             }
-            AccessibilityNotification.Announcement(
-                "Solved. The room is finished in \(TimeFormatting.spoken(game.elapsedSeconds))"
-                + (wasRecord ? ", your best yet on this size." : ".")).post()
+            .padding(.horizontal, Layout.s6)
+            .padding(.bottom, Layout.s6)
         }
-        .accessibilityAddTraits(.isModal)
-        // Keyed on the text: the daily is recorded by GameView's own win task,
-        // which can land after this appears, and the streak and week seal
-        // on the card must be the recorded ones.
-        .task(id: game.dailyDay.map(shareText)) {
-            guard let day = game.dailyDay else { return }
-            let card = DailyShareCard(puzzle: game.puzzle, day: day, seconds: sharedSeconds(day),
-                                      streak: sharedStreak(day), weekSealed: weekSealed(day))
-            let renderer = ImageRenderer(content: card)
-            renderer.scale = 3
-            #if os(macOS)
-            if let image = renderer.nsImage {
-                shareImage = Image(nsImage: image)
-            }
-            #else
-            if let image = renderer.uiImage {
-                shareImage = Image(uiImage: image)
-            }
-            #endif
+    }
+
+    private func appear() {
+        // Under Reduce Motion the stamp is simply there: no swing, no
+        // scale, no fade.
+        if reduceMotion { stamped = true } else {
+            withAnimation(Motion.winSweep) { stamped = true }
         }
+        AccessibilityNotification.Announcement(
+            "Solved. The room is finished in \(TimeFormatting.spoken(game.elapsedSeconds))"
+            + (wasRecord ? ", your best yet on this size." : ".")).post()
+    }
+
+    private func renderShareImage() async {
+        guard let day = game.dailyDay else { return }
+        let card = DailyShareCard(puzzle: game.puzzle, day: day, seconds: sharedSeconds(day),
+                                  streak: sharedStreak(day), weekSealed: weekSealed(day))
+        // The app is dark; the renderer has no scheme of its own and
+        // would draw the light palette (1.2 shared a pale card).
+        let renderer = ImageRenderer(content: card.environment(\.colorScheme, .dark))
+        renderer.scale = 3
+        #if os(macOS)
+        if let image = renderer.nsImage {
+            shareImage = Image(nsImage: image)
+        }
+        #else
+        if let image = renderer.uiImage {
+            shareImage = Image(uiImage: image)
+        }
+        #endif
     }
 
     /// The streak this solve belongs to, or nil for a missed day of the week

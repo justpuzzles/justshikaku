@@ -7,6 +7,8 @@ nonisolated enum PaidFeature: String, CaseIterable, Sendable, Identifiable {
     case practiceDrills
     case teachingHints
     case fullStats
+    case trialMode
+    case dailyArchive
 
     var id: String { rawValue }
 
@@ -22,12 +24,14 @@ nonisolated enum PaidFeature: String, CaseIterable, Sendable, Identifiable {
         case .practiceDrills: "Timed drills"
         case .teachingHints: "The drawn argument"
         case .fullStats: "The mastery path"
+        case .trialMode: "Lay it loosely"
+        case .dailyArchive: "Every past daily"
         }
     }
 
     /// The sheet opened from Settings, with no gate behind it.
     static let wholeRoomHeadline = "Everything in the room"
-    static let wholeRoomPitch = "Every lesson, the drills and Spot It, the drawn hints, the big rooms and your full statistics. Paid for once, kept for good."
+    static let wholeRoomPitch = "Every lesson, the drills and Spot It, the drawn hints, the big rooms, loose mats for trying an idea, every past daily and your full statistics. Paid for once, kept for good."
 
     var pitch: String {
         switch self {
@@ -42,6 +46,10 @@ nonisolated enum PaidFeature: String, CaseIterable, Sendable, Identifiable {
         case .fullStats:
             // Best times are free (FeatureGate.isFullStatsAvailable); only history and mastery are sold.
             "Your solve history, how your hint use falls as the techniques land, and a seal for every technique, cut only when you earn it."
+        case .trialMode:
+            "Not sure where a mat goes? Lay it loosely and follow where it leads. If the room works out, keep it; if it breaks, lift every loose mat at once and the room is as you left it."
+        case .dailyArchive:
+            "Every daily since Just Shikaku began, each built around its named technique, with your time beside the ones you finished. This week's rooms stay free."
         }
     }
 }
@@ -99,6 +107,17 @@ nonisolated enum FeatureGate {
     /// Best times per (size, difficulty) are free; everything else on the
     /// stats screen — history, trends, mastery detail — is behind this.
     static func isFullStatsAvailable(unlocked: Bool) -> Bool {
+        unlocked
+    }
+
+    /// Loose mats (trial mode, 1.3). The paid tool for a guess; the free
+    /// game never needs one, since every room is solvable by the lessons.
+    static func isTrialAvailable(unlocked: Bool) -> Bool {
+        unlocked
+    }
+
+    /// Past dailies older than this week (1.3). The week strip stays free.
+    static func isDailyArchiveAvailable(unlocked: Bool) -> Bool {
         unlocked
     }
 

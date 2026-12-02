@@ -17,6 +17,8 @@ nonisolated enum Route: Hashable {
     case lesson(Technique)
     /// Today's room.
     case daily(DayKey)
+    /// Every past daily (1.3).
+    case dailyArchive
     /// A fresh room generated so one technique appears in its solve —
     /// the seal path's third door. The seed rolls at tap time.
     case techniqueRoom(Technique, seed: UInt64)

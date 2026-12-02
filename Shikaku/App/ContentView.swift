@@ -47,6 +47,8 @@ struct ContentView: View {
             LessonView(technique: technique)
         case .daily(let day):
             DailyHostView(day: day)
+        case .dailyArchive:
+            DailyArchiveView(path: $path)
         case .techniqueRoom(let technique, let seed):
             TechniqueRoomHostView(technique: technique, seed: seed)
         case .drill(let technique):

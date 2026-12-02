@@ -20,16 +20,18 @@ struct PlayHostView: View {
     @Environment(ProgressStore.self) private var progress
     #endif
     @State private var game: ShikakuGame?
+    /// Bumped by the win card's "Next room": the task fetches a fresh board.
+    @State private var round = 0
 
     var body: some View {
         Group {
             if let game {
-                GameView(game: game)
+                GameView(game: game, onNext: next).id(ObjectIdentifier(game))
             } else {
                 PuzzleLoadingView()
             }
         }
-        .task {
+        .task(id: round) {
             guard game == nil else { return }
             // take() awaits a half-done warm rather than generating twice,
             // and generates fresh only when nothing is warm. nil = the
@@ -46,6 +48,11 @@ struct PlayHostView: View {
             game = fresh
         }
     }
+
+    private func next() {
+        game = nil
+        round += 1
+    }
 }
 
 /// Resolves the snapshot ONCE, on appear. Reading `progress.savedGame` inline
@@ -54,25 +61,32 @@ struct PlayHostView: View {
 struct ResumeGameView: View {
     @Environment(ProgressStore.self) private var progress
     @Environment(MasteryTracker.self) private var mastery
+    @Environment(PuzzleCache.self) private var cache
     @State private var game: ShikakuGame?
 
     var body: some View {
         Group {
             if let game {
-                GameView(game: game)
+                GameView(game: game, onNext: { next(after: game) }).id(ObjectIdentifier(game))
             } else {
                 PuzzleLoadingView()
             }
         }
         .onAppear {
             guard game == nil, let saved = progress.savedGame else { return }
-            let fresh = ShikakuGame(
-                puzzle: saved.puzzle,
-                size: BoardSize(rawValue: saved.sizeRaw) ?? .five,
-                difficulty: Difficulty(rawValue: saved.difficultyRaw) ?? .gentle,
-                board: saved.board,
-                elapsedSeconds: saved.elapsedSeconds,
-                hintsUsed: saved.hintsUsed)
+            let fresh = ShikakuGame(snapshot: saved)
+            fresh.mastery = mastery
+            game = fresh
+        }
+    }
+
+    /// After a resumed room is won, the next one is a fresh room of its size
+    /// and tier, as in `PlayHostView`.
+    private func next(after finished: ShikakuGame) {
+        game = nil
+        Task {
+            guard let result = await cache.take(size: finished.size, tier: finished.difficulty) else { return }
+            let fresh = ShikakuGame(puzzle: result.puzzle, size: finished.size, difficulty: finished.difficulty)
             fresh.mastery = mastery
             game = fresh
         }

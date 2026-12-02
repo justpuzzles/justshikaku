@@ -34,6 +34,7 @@ struct ShikakuApp: App {
         _cache = State(initialValue: PuzzleCache())
         _mastery = State(initialValue: MasteryTracker(store: progress))
         Haptics.enabled = progress.settings.hapticsEnabled
+        ReviewPrompt.registerLaunch()
     }
 
     /// The App Store screenshot run needs the paid screens.

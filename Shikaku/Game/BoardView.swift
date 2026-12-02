@@ -293,7 +293,7 @@ private struct MatsLayer: View {
 
     var body: some View {
         ForEach(game.board.placed, id: \.self) { placed in
-            MatView(placed: placed, game: game, geo: geo)
+            MatView(placed: placed, game: game, geo: geo, loose: game.isLoose(placed))
         }
         ClaimsLayer(game: game, geo: geo)
     }
@@ -308,6 +308,10 @@ private struct MatView: View {
     let placed: PlacedRect
     let game: ShikakuGame
     let geo: BoardGeometry
+    /// Laid inside an open trial: drawn as a mat not yet pressed down, half
+    /// its colour and a dashed snap-line for an edge, so the guess reads
+    /// apart from the room without a new colour (1.3).
+    var loose = false
 
     @State private var settled = false
     /// One beat of vermilion on the edge as the mat lands — the snap of the
@@ -350,14 +354,19 @@ private struct MatView: View {
         let weave = WeaveShape(horizontal: placed.rect.width >= placed.rect.height,
                                isSquare: placed.rect.width == placed.rect.height)
         Rectangle()
-            .fill(Theme.mat)
-            .overlay(weave.stroke(Theme.heri.opacity(0.22), lineWidth: 1))
-            .overlay(matInnerShadow)
-            .overlay(
-                Rectangle()
-                    .strokeBorder(snapping && !reduceMotion ? Theme.shu : Theme.heri,
-                                  lineWidth: 1.5)
-            )
+            .fill(Theme.mat.opacity(loose ? 0.42 : 1))
+            .overlay(weave.stroke(Theme.heri.opacity(loose ? 0 : 0.22), lineWidth: 1))
+            .overlay(matInnerShadow.opacity(loose ? 0 : 1))
+            .overlay {
+                if loose {
+                    Rectangle()
+                        .strokeBorder(Theme.inkLine, style: StrokeStyle(lineWidth: 1.75, dash: [5, 4]))
+                } else {
+                    Rectangle()
+                        .strokeBorder(snapping && !reduceMotion ? Theme.shu : Theme.heri,
+                                      lineWidth: 1.5)
+                }
+            }
             // A mat whose area does not match its clue is hatched over rather
             // than outlined in red: eliminations are drawn in this app. The
             // hatch goes dark here — bone-on-igusa reads as woven texture,

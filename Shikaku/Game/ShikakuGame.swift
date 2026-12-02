@@ -62,6 +62,25 @@ final class ShikakuGame {
         self.featuring = featuring
     }
 
+    /// A saved game, with its history, undo, credits and any open trial
+    /// (1.3). A 1.2 save carries only the board: its earlier mats are not in
+    /// the replay and cannot be undone, as before.
+    convenience init(snapshot: GameSnapshot, dailyDay: DayKey? = nil) {
+        self.init(puzzle: snapshot.puzzle,
+                  size: BoardSize(rawValue: snapshot.sizeRaw) ?? .five,
+                  difficulty: Difficulty(rawValue: snapshot.difficultyRaw) ?? .gentle,
+                  board: snapshot.board, elapsedSeconds: snapshot.elapsedSeconds,
+                  hintsUsed: snapshot.hintsUsed, dailyDay: dailyDay)
+        history = snapshot.history ?? []
+        creditedClues = Set(snapshot.creditedClues ?? [])
+        undoStack = snapshot.undo ?? []
+        // A trial deeper than the undo it came with cannot be discarded
+        // faithfully; keep its mats as ordinary ones.
+        if let trial = snapshot.trial, trial.undoDepth <= undoStack.count {
+            self.trial = trial
+        }
+    }
+
     // MARK: - Drag state
 
     /// The sumitsubo line while the finger is down.
@@ -99,10 +118,14 @@ final class ShikakuGame {
     var hintRequests = 0
 
     func dragChanged(anchor: Cell, current cell: Cell) {
-        if dragAnchor == nil {
+        // The anchor comes from the gesture's start, so it is constant for
+        // one drag. A different one means a new drag: the last one was cut
+        // off (Control Center, a call) without an end, and its corner must
+        // not carry over (1.2 kept it, so the next mat began at the old one).
+        if dragAnchor != anchor {
             dragAnchor = anchor
+            preview = nil
         }
-        guard let anchor = dragAnchor else { return }
         let rect = GridRect(
             minRow: min(anchor.row, cell.row), minCol: min(anchor.col, cell.col),
             maxRow: max(anchor.row, cell.row), maxCol: max(anchor.col, cell.col))
@@ -278,18 +301,78 @@ final class ShikakuGame {
 
     // MARK: - Mutation + undo
 
-    private enum Op {
-        case commit(added: PlacedRect, removed: [PlacedRect])
-        case remove(PlacedRect)
-        case claim(cell: Cell, clueIndex: Int)
+    /// What one undo step restores: the board and the solve history as they
+    /// were. Whole positions rather than deltas, because a commit touches
+    /// mats, claims and history at once; the 1.2 deltas forgot the claims and
+    /// the displaced mats' history, which broke the replay.
+    nonisolated struct Position: Codable, Sendable, Equatable {
+        var board: BoardState
+        var history: [SolveMove]
     }
 
-    private var undoStack: [Op] = []
-    var canUndo: Bool { !undoStack.isEmpty }
+    private var undoStack: [Position] = []
+    /// At most this many steps are saved with a game; undo in the live game
+    /// is unbounded.
+    static let savedUndoLimit = 80
+
+    var canUndo: Bool {
+        guard !undoStack.isEmpty else { return false }
+        return trial?.canUndo(stackDepth: undoStack.count) ?? true
+    }
+
+    private var position: Position { Position(board: board, history: history) }
+
+    private func pushUndo() {
+        undoStack.append(position)
+    }
+
+    // MARK: - Trial mode (1.3)
+
+    /// The open trial: mats laid since it began are loose until kept.
+    private(set) var trial: TrialSession<Position>?
+    var isTrying: Bool { trial != nil }
+
+    func beginTrial() {
+        guard trial == nil, !didWin else { return }
+        trial = TrialSession(base: position, undoDepth: undoStack.count)
+        activeHint = nil
+        pendingCorner = nil
+    }
+
+    /// The loose mats become ordinary ones; each stays undoable.
+    func keepTrial() {
+        trial = nil
+    }
+
+    /// Back to the position the trial began from, as if it never happened.
+    func discardTrial() {
+        guard let trial else { return }
+        board = trial.base.board
+        history = trial.base.history
+        if undoStack.count > trial.undoDepth {
+            undoStack.removeLast(undoStack.count - trial.undoDepth)
+        }
+        self.trial = nil
+        activeHint = nil
+        pendingCorner = nil
+        Haptics.matRemove()
+    }
+
+    /// Mats laid inside the open trial, drawn loose.
+    var looseMats: [PlacedRect] {
+        guard let trial else { return [] }
+        return board.mats(notIn: trial.base.board)
+    }
+
+    func isLoose(_ placed: PlacedRect) -> Bool {
+        guard let trial else { return false }
+        return !trial.base.board.placed.contains(placed)
+    }
 
     private func commit(_ placed: PlacedRect) {
         // The deduction is judged against the board BEFORE this mat lands.
         let priorBoard = board
+        pushUndo()
         // Redraw-over: mats the new one overlaps come off first. A second mat
         // for the same clue also replaces the old one.
         let displaced = board.placed.filter {
@@ -307,7 +390,6 @@ final class ShikakuGame {
         history.removeAll { displacedClues.contains($0.clueIndex) }
         history.append(SolveMove(clueIndex: placed.clueIndex, rect: placed.rect,
                                  hinted: applyingHint))
-        undoStack.append(.commit(added: placed, removed: displaced))
         activeHint = nil
         pendingCorner = nil
         Haptics.matSettle()
@@ -321,7 +403,8 @@ final class ShikakuGame {
     /// that derivation. `creditedClues` survives undo (anti-farming), and
     /// hint-applied placements are excluded at the source.
     private func creditIfDeduced(_ placed: PlacedRect, priorBoard: BoardState) {
-        guard let mastery, !applyingHint else { return }
+        // A trial is a guess played out, not a deduction.
+        guard let mastery, !applyingHint, trial == nil else { return }
         guard !areaConflict(placed), !isWrong(placed) else { return }
         guard claimMasteryCredit(forClue: placed.clueIndex) else { return }
         let state = SolverState(puzzle: puzzle, board: priorBoard)
@@ -331,9 +414,9 @@ final class ShikakuGame {
     }
 
     private func remove(_ placed: PlacedRect) {
+        pushUndo()
         board.placed.removeAll { $0 == placed }
         history.removeAll { $0.clueIndex == placed.clueIndex }
-        undoStack.append(.remove(placed))
         Haptics.matRemove()
     }
 
@@ -345,8 +428,8 @@ final class ShikakuGame {
 
     /// Hint resolutions come through here so claims materialise visibly.
     func applyHintClaim(cell: Cell, clueIndex: Int) {
+        pushUndo()
         board.claims[cell] = clueIndex
-        undoStack.append(.claim(cell: cell, clueIndex: clueIndex))
     }
 
     func applyHintPlacement(_ placement: Placement) {
@@ -354,27 +437,15 @@ final class ShikakuGame {
         defer { applyingHint = false }
         // Applied placements still burn the clue's credit: place-by-hint,
         // undo, place-by-hand must not read as a fresh deduction.
-        _ = claimMasteryCredit(forClue: placement.clueIndex)
+        if trial == nil { _ = claimMasteryCredit(forClue: placement.clueIndex) }
         commit(PlacedRect(rect: placement.rect, clueIndex: placement.clueIndex))
     }
 
     func undo() {
-        guard let op = undoStack.popLast() else { return }
-        switch op {
-        case .commit(let added, let removed):
-            board.placed.removeAll { $0 == added }
-            board.placed.append(contentsOf: removed)
-            history.removeAll { $0.clueIndex == added.clueIndex && $0.rect == added.rect }
-        case .remove(let placed):
-            board.placed.append(placed)
-            // A removal undone restores the mat but its provenance is gone;
-            // re-enter it as unhinted only if it was never hinted — history
-            // has no record left, so err on not granting a "deduced" badge:
-            history.append(SolveMove(clueIndex: placed.clueIndex,
-                                     rect: placed.rect, hinted: true))
-        case .claim(let cell, _):
-            board.claims.removeValue(forKey: cell)
-        }
+        guard canUndo, let previous = undoStack.popLast() else { return }
+        board = previous.board
+        history = previous.history
+        activeHint = nil
     }
 
     // MARK: - Judgement
@@ -417,6 +488,8 @@ final class ShikakuGame {
     private func finishIfSolved() {
         guard !didWin else { return }
         didWin = true
+        // A trial that finishes the room was right: it is kept.
+        trial = nil
         isTimerRunning = false
         Haptics.win()
     }
@@ -448,9 +521,17 @@ final class ShikakuGame {
     // MARK: - Snapshot
 
     var snapshot: GameSnapshot {
-        GameSnapshot(puzzle: puzzle, board: board,
-                     elapsedSeconds: elapsedSeconds,
-                     sizeRaw: size.rawValue, difficultyRaw: difficulty.rawValue,
-                     hintsUsed: hintsUsed)
+        let undo = Array(undoStack.suffix(Self.savedUndoLimit))
+        let dropped = undoStack.count - undo.count
+        // A trial whose start fell off the saved undo cannot be discarded
+        // after a resume; it is saved as kept.
+        let savedTrial = trial.flatMap { $0.undoDepth >= dropped
+            ? TrialSession(base: $0.base, undoDepth: $0.undoDepth - dropped) : nil }
+        return GameSnapshot(puzzle: puzzle, board: board,
+                            elapsedSeconds: elapsedSeconds,
+                            sizeRaw: size.rawValue, difficultyRaw: difficulty.rawValue,
+                            hintsUsed: hintsUsed,
+                            history: history, undo: undo,
+                            creditedClues: creditedClues.sorted(), trial: savedTrial)
     }
 }
