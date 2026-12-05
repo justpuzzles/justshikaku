@@ -116,6 +116,9 @@ final class ShikakuGame {
     /// Bumped by ⇧⌘H on an iPad keyboard; `HintButton` climbs the ladder on
     /// each change (the Mac's Game ▸ Hint calls it directly).
     var hintRequests = 0
+    /// Bumped by ⌘T on an iPad keyboard; GameView answers it (the unlock
+    /// check lives there).
+    var trialRequests = 0
 
     func dragChanged(anchor: Cell, current cell: Cell) {
         // The anchor comes from the gesture's start, so it is constant for

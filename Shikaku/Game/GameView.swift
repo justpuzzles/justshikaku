@@ -172,6 +172,11 @@ struct GameView: View {
         // Board change + scene backgrounding + disappear, never phase-change
         // only (the family invariant).
         .onChange(of: game.board) { persist() }
+        // ⌘T from an iPad keyboard (the Mac's comes through the Game menu).
+        .onChange(of: game.trialRequests) {
+            guard !game.isTrying, !game.didWin else { return }
+            beginTrial()
+        }
         .onChange(of: scenePhase) {
             // The clock only runs while the room is in front: 1.2 kept
             // counting under Control Center, in the app switcher and, on the
