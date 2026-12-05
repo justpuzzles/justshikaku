@@ -28,6 +28,20 @@ import UIKit
         #expect(key(.keyboard1, "1", .command) == nil)
     }
 
+    /// The Mac's Game menu keys for trial mode, on an iPad keyboard (audit C2).
+    @Test func trialKeysMatchTheMacMenu() {
+        #expect(key(.keyboardT, "t", .command) == .tryIdea)
+        #expect(key(.keyboardT, "t") == nil, "T alone does nothing")
+        #expect(key(.keyboardReturnOrEnter, "\r", .command) == .keepTrial)
+        #expect(key(.keypadEnter, "\r", .command) == .keepTrial)
+        #expect(key(.keyboardDeleteOrBackspace, "\u{7f}", .command) == .discardTrial)
+        #expect(key(.keyboardDeleteOrBackspace, "\u{8}", .command) == .discardTrial)
+        #expect(key(.keyboardReturnOrEnter, "\r", [.command, .shift]) == nil)
+        // Without ⌘ they are still the board's corner and lift keys.
+        #expect(key(.keyboardReturnOrEnter, "\r") == .press)
+        #expect(key(.keyboardDeleteOrBackspace) == .remove)
+    }
+
     @Test func otherModifiersAndStrayKeysPassThrough() {
         #expect(key(.keyboardUpArrow, "", .control) == nil)
         #expect(key(.keyboardSpacebar, " ", .alternate) == nil)

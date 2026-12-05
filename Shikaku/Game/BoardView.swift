@@ -209,6 +209,16 @@ struct BoardView: View {
         case .hint:
             // The hint ladder lives in `HintButton`, which answers this.
             game.hintRequests += 1
+        case .tryIdea:
+            // The paywall check lives in GameView, which answers this.
+            guard !game.isTrying else { return false }
+            game.trialRequests += 1
+        case .keepTrial:
+            guard game.isTrying else { return false }
+            game.keepTrial()
+        case .discardTrial:
+            guard game.isTrying else { return false }
+            game.discardTrial()
         }
         return true
     }

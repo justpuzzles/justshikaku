@@ -17,6 +17,11 @@ nonisolated enum BoardKey: Equatable, Sendable {
     /// ⌘Z and ⇧⌘H on iPhone and iPad (the Mac's menu bar owns them there).
     case undo
     case hint
+    /// ⌘T, ⌘Return and ⌘Delete on iPhone and iPad: try an idea, keep it,
+    /// discard it (the Mac's Game menu has the same keys).
+    case tryIdea
+    case keepTrial
+    case discardTrial
 
     static func from(keyCode: UInt16, hasModifier: Bool) -> BoardKey? {
         guard !hasModifier else { return nil }   // ⌘Z, ⇧⌘H belong to the menu bar
@@ -115,16 +120,24 @@ extension BoardKey {
         }
     }
 
-    /// A key on iPhone or iPad. ⌘Z, ⇧⌘Z and ⇧⌘H are the board's here: the
-    /// iPad has no Mac menu bar to pass them to.
+    /// A key on iPhone or iPad. ⌘Z, ⇧⌘H, ⌘T, ⌘Return and ⌘Delete are the
+    /// board's here: the iPad has no Mac menu bar to pass them to.
     static func from(usage: UIKeyboardHIDUsage, characters: String,
                      modifiers: UIKeyModifierFlags) -> BoardKey? {
         if modifiers.contains(.command) {
             guard !modifiers.contains(.control), !modifiers.contains(.alternate) else { return nil }
-            switch (characters.lowercased(), modifiers.contains(.shift)) {
+            let shift = modifiers.contains(.shift)
+            // Return and Delete by key position: their characters vary.
+            switch usage {
+            case .keyboardReturnOrEnter, .keypadEnter: return shift ? nil : .keepTrial
+            case .keyboardDeleteOrBackspace: return shift ? nil : .discardTrial
+            default: break
+            }
+            switch (characters.lowercased(), shift) {
             case ("z", false): return .undo
             case ("z", true): return nil
             case ("h", true): return .hint
+            case ("t", false): return .tryIdea
             default: return nil
             }
         }
