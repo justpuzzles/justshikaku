@@ -49,3 +49,21 @@ Tests: 105 unit tests on iPhone and iPad 18.5; 9 accessibility audits and the ke
 iPad; engine harness 3760 checks; Mac, tvOS and visionOS build. Seen in the simulator: trial
 mode, the archive (free and unlocked), Home's "Past dailies", the win card with Next room.
 Not seen: trial mode by hand on Mac and Apple TV; the keyboard on a real iPad.
+
+## Build 12 (2026-12-05): audit fixes, replaces build 11
+
+Tag `v1.3-b11` marks build 11 as staged. Fixes from the 2026-12-05 audit
+(`studio/research/2026-12-market/audit/hashi-shikaku.md`, report `shikaku-fixes.md`):
+- S1: saved undo capped per platform: 40 steps (dailies 20) on iPhone/iPad/Mac/Vision, 12 (dailies 6)
+  on Apple TV. Build 11 saved 80, up to ~1 MB of defaults on tvOS, where 1 MB kills the app.
+  `SaveBudgetTests` holds the tvOS worst case under 400 KB.
+- S2: replaying a finished daily writes no save (it took a slot and evicted a real open day).
+- S3: Mac and Vision "More Just Puzzles" list Hashi; the Mac also lists Nurikabe.
+- S4: VoiceOver says "Kept" / "Discarded"; "Trying an idea" is said once, from Try, not on every
+  rebuild of the bar.
+- C1: a pre-trial mat lifted inside a trial leaves a faint outline of what Discard brings back.
+- C2: iPad keyboard ⌘T / ⌘Return / ⌘Delete = Try / Keep / Discard, as on the Mac.
+
+To do: archive and upload build 12 on all four (copy `build/archive-1.3-11.sh` to `-12`),
+attach it to the four drafts instead of 11, re-run the gate; device check of the iPad keys
+(now including ⌘T / ⌘Return / ⌘Delete) and VoiceOver Keep/Discard.
