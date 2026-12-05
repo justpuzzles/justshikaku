@@ -302,6 +302,18 @@ private struct MatsLayer: View {
     let geo: BoardGeometry
 
     var body: some View {
+        // Inside a trial: where a mat from before it was lifted, a faint
+        // outline of what Discard would put back.
+        ForEach(game.liftedMats, id: \.self) { lifted in
+            let frame: CGRect = geo.rect(for: lifted.rect)
+            Rectangle()
+                .strokeBorder(Theme.inkLine.opacity(0.45),
+                              style: StrokeStyle(lineWidth: 1, dash: [2, 4]))
+                .frame(width: frame.width, height: frame.height)
+                .position(x: frame.midX, y: frame.midY)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
         ForEach(game.board.placed, id: \.self) { placed in
             MatView(placed: placed, game: game, geo: geo, loose: game.isLoose(placed))
         }
