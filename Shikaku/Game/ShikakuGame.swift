@@ -350,11 +350,16 @@ final class ShikakuGame {
         trial = TrialSession(base: position, undoDepth: undoStack.count)
         activeHint = nil
         pendingCorner = nil
+        // Here rather than in TrialBar's onAppear, which also fired on a
+        // resumed trial and whenever a layout change rebuilt the bar.
+        Self.announce("Trying an idea. Mats you lay now are loose until you keep or discard them.")
     }
 
     /// The loose mats become ordinary ones; each stays undoable.
     func keepTrial() {
+        guard trial != nil else { return }
         trial = nil
+        Self.announce("Kept. The loose mats are ordinary mats now.")
     }
 
     /// Back to the position the trial began from, as if it never happened.
@@ -369,6 +374,13 @@ final class ShikakuGame {
         activeHint = nil
         pendingCorner = nil
         Haptics.matRemove()
+        Self.announce("Discarded. The room is back where the idea began.")
+    }
+
+    /// Keep and Discard change the board without a word otherwise
+    /// (VoiceOver, Switch Control).
+    private static func announce(_ text: String) {
+        AccessibilityNotification.Announcement(text).post()
     }
 
     /// Mats laid inside the open trial, drawn loose.
