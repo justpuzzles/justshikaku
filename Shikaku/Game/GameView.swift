@@ -199,7 +199,8 @@ struct GameView: View {
     private func persist() {
         guard !game.didWin else { return }
         if let day = game.dailyDay {
-            progress.saveDaily(game.snapshot, day: day, hasProgress: game.hasMoves)
+            progress.saveDaily(game.snapshot(undoLimit: ShikakuGame.dailySavedUndoLimit),
+                               day: day, hasProgress: game.hasMoves)
         } else if game.featuring == nil {
             guard game.hasMoves || progress.savedGame?.puzzle == game.puzzle else { return }
             progress.save(game.snapshot)

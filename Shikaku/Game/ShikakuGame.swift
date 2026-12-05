@@ -312,8 +312,21 @@ final class ShikakuGame {
 
     private var undoStack: [Position] = []
     /// At most this many steps are saved with a game; undo in the live game
-    /// is unbounded.
-    static let savedUndoLimit = 80
+    /// is unbounded. Each step is a whole position, so a 15×15 step is about
+    /// 5 KB of JSON. 1.3 (11) saved 80 (413 KB for one 15×15 game, plus up to
+    /// eight dailies under one key): tvOS warns at 512 KB of defaults and
+    /// kills the app at 1 MB, so the television keeps far fewer, and a daily
+    /// (one of eight saved at once) fewer again. `SaveBudgetTests` holds the
+    /// worst case under 400 KB on tvOS.
+    static let savedUndoLimitTV = 12
+    static let dailySavedUndoLimitTV = 6
+    #if os(tvOS)
+    static let savedUndoLimit = savedUndoLimitTV
+    static let dailySavedUndoLimit = dailySavedUndoLimitTV
+    #else
+    static let savedUndoLimit = 40
+    static let dailySavedUndoLimit = 20
+    #endif
 
     var canUndo: Bool {
         guard !undoStack.isEmpty else { return false }
@@ -520,8 +533,11 @@ final class ShikakuGame {
 
     // MARK: - Snapshot
 
-    var snapshot: GameSnapshot {
-        let undo = Array(undoStack.suffix(Self.savedUndoLimit))
+    var snapshot: GameSnapshot { snapshot(undoLimit: Self.savedUndoLimit) }
+
+    /// The save, keeping at most `undoLimit` undo steps.
+    func snapshot(undoLimit: Int) -> GameSnapshot {
+        let undo = Array(undoStack.suffix(undoLimit))
         let dropped = undoStack.count - undo.count
         // A trial whose start fell off the saved undo cannot be discarded
         // after a resume; it is saved as kept.

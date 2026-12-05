@@ -18,7 +18,8 @@ nonisolated struct GameSnapshot: Codable, Sendable, Equatable {
     // 1.3: optional so 1.1 and 1.2 saves still decode.
     /// The solve so far, for the replay after the win.
     var history: [ShikakuGame.SolveMove]? = nil
-    /// The last undo steps (at most `ShikakuGame.savedUndoLimit`).
+    /// The last undo steps (at most `ShikakuGame.savedUndoLimit`, or
+    /// `dailySavedUndoLimit` for a daily).
     var undo: [ShikakuGame.Position]? = nil
     /// Clues already credited toward mastery (anti-farming across a resume).
     var creditedClues: [Int]? = nil
@@ -307,7 +308,15 @@ final class ProgressStore {
     /// nothing unless that day already has a save (its clock moves on).
     /// Each day has its own slot since 1.3: until then one slot served every
     /// day, so a mat on Monday's room replaced today's half-finished board.
+    ///
+    /// A finished day writes nothing: its replay starts fresh and could never
+    /// read the save back (`dailySnapshot(for:)`), yet the save took one of
+    /// the `dailySaveLimit` slots and evicted a real half-finished day.
     func saveDaily(_ snapshot: GameSnapshot, day: DayKey, hasProgress: Bool = true) {
+        guard !hasCompletedDaily(day) else {
+            clearDailySave(for: day)
+            return
+        }
         let existing = dailySaves.firstIndex { $0.day == day }
         guard hasProgress || existing != nil else { return }
         if let existing { dailySaves.remove(at: existing) }
