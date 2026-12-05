@@ -45,9 +45,8 @@ struct TrialBar: View {
             }
         }
         .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
-        .onAppear {
-            AccessibilityNotification.Announcement(
-                "Trying an idea. Mats you lay now are loose until you keep or discard them.").post()
-        }
+        // The spoken "Trying an idea", "Kept" and "Discarded" come from
+        // ShikakuGame's begin/keep/discard, so they are said once, whichever
+        // way the trial was opened or closed (button, menu, keyboard).
     }
 }
