@@ -54,6 +54,20 @@ import Testing
         #expect(g.board.placed.map(\.rect) == [rect])
     }
 
+    /// A mat from before the trial, lifted inside it, is listed as lifted
+    /// (drawn as an outline) until something covers it or the trial ends.
+    @Test func aMatLiftedInsideTheTrialIsShownAsLifted() {
+        let g = game()
+        let rect = solution(g)[0]
+        lay(rect, in: g)
+        #expect(g.liftedMats.isEmpty)
+        g.beginTrial()
+        _ = g.assistiveRemove(at: Cell(row: rect.minRow, col: rect.minCol))
+        #expect(g.liftedMats.map(\.rect) == [rect])
+        g.keepTrial()
+        #expect(g.liftedMats.isEmpty, "a kept trial has nothing to bring back")
+    }
+
     @Test func undoStopsAtTheStartOfATrial() {
         let g = game()
         let rects = solution(g)

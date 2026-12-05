@@ -392,6 +392,16 @@ final class ShikakuGame {
         return board.mats(notIn: trial.base.board)
     }
 
+    /// Mats that were down when the trial began and were lifted inside it,
+    /// where nothing new covers them: drawn as a faint outline, so the board
+    /// shows what Discard would bring back (audit C1).
+    var liftedMats: [PlacedRect] {
+        guard let trial else { return [] }
+        return trial.base.board.mats(notIn: board).filter { lifted in
+            !board.placed.contains { $0.rect.overlaps(lifted.rect) }
+        }
+    }
+
     func isLoose(_ placed: PlacedRect) -> Bool {
         guard let trial else { return false }
         return !trial.base.board.placed.contains(placed)
