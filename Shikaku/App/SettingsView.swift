@@ -108,9 +108,17 @@ struct SettingsView: View {
         ("Just Nurikabe", "Shade the sea around numbered islands", "6816718565"),
         ("Numeriqo", "Calcudoku, taught step by step", "6749287069"),
     ]
-    #else
+    #elseif os(visionOS)
     private static let siblings: [(name: String, blurb: String, appID: String)] = [
         ("Just Kakuro", "Sums in a crossword grid", "6796701026"),
+        ("Just Hashi", "Bridges between numbered islands", "6799235188"),
+    ]
+    #else
+    // Mac: Hashi and Nurikabe are on sale there since 1.2 (Apple TV shows no list).
+    private static let siblings: [(name: String, blurb: String, appID: String)] = [
+        ("Just Kakuro", "Sums in a crossword grid", "6796701026"),
+        ("Just Hashi", "Bridges between numbered islands", "6799235188"),
+        ("Just Nurikabe", "Shade the sea around numbered islands", "6816718565"),
     ]
     #endif
 
