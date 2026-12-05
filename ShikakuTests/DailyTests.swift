@@ -157,6 +157,26 @@ import Testing
         #expect(store.dailySnapshot(for: days[days.count - 1]) != nil)
     }
 
+    /// Replaying a finished day saves nothing: the save could never be read
+    /// and would evict a real half-finished day (audit S2).
+    @Test func aReplayOfAFinishedDayTakesNoSlot() {
+        let store = freshStore()
+        let lesson = TutorialPuzzles.lesson(for: .onlyFit)
+        let snapshot = GameSnapshot(
+            puzzle: lesson.puzzle, board: lesson.startingBoard, elapsedSeconds: 5,
+            sizeRaw: BoardSize.five.rawValue, difficultyRaw: Difficulty.gentle.rawValue, hintsUsed: 0)
+        let open = DayKey(year: 2026, month: 11, day: 1)
+        store.saveDaily(snapshot, day: open)
+        var day = open.next()
+        for _ in 0..<(ProgressStore.dailySaveLimit + 2) {
+            store.recordDailyCompleted(day: day, seconds: 60)
+            store.saveDaily(snapshot, day: day)
+            day = day.next()
+        }
+        #expect(store.dailySaves.map(\.day) == [open])
+        #expect(store.dailySnapshot(for: open) != nil)
+    }
+
     /// The week is pure date arithmetic now: Monday to Sunday across a DST
     /// change, a month end and a year end.
     @Test func weekDaysAreSevenConsecutiveDays() {
