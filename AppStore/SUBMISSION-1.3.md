@@ -67,3 +67,10 @@ Tag `v1.3-b11` marks build 11 as staged. Fixes from the 2026-12-05 audit
 To do: archive and upload build 12 on all four (copy `build/archive-1.3-11.sh` to `-12`),
 attach it to the four drafts instead of 11, re-run the gate; device check of the iPad keys
 (now including ⌘T / ⌘Return / ⌘Delete) and VoiceOver Keep/Discard.
+
+Done (2026-12-08): build 1.3 (12) archived and uploaded on all four (`build/archive-1.3-12.sh`), VALID,
+attached in place of 11 by exact build id (`stage-1.3.py attach` now pins `BUILD`), read back as 12.
+The four drafts above still hold their version, items READY_FOR_REVIEW; nothing submitted. Tag `v1.3-b12`.
+Builds: iOS a0415c64-6042-4b57-b457-b19dfb66e724, Mac 53d6afac-4c03-46fb-93f6-e18b34140e36,
+TV 1db61c8f-a0bd-49ba-83fe-356966c17205, Vision 4211386d-2f53-4b5b-9d3e-0c459ba48e50.
+Still open: the iPad key and VoiceOver Keep/Discard device check, then Kai's "submit Shikaku".
