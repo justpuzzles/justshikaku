@@ -5,7 +5,7 @@
 
   create       the 1.3 version per platform (release after approval)
   text         description, keywords, What's New, review notes
-  attach       attach the newest VALID 1.3 build per platform
+  attach       attach 1.3 build BUILD per platform (exact build number, must be VALID)
   shots        add the trial-mode shot to the iOS iPhone 6.5" set, second place
   gate         Apple's readiness check: a draft reviewSubmission per platform (not submitted)
   status       read back
@@ -31,6 +31,7 @@ sys.argv = _argv
 
 APP = "6801529551"
 VERSION = "1.3"
+BUILD = "12"
 PLATFORMS = {"IOS": "ios", "MAC_OS": "mac", "TV_OS": "tv", "VISION_OS": "vision"}
 URL = "https://kaikunze.de/justshikaku/"   # justpuzzles.app/shikaku/privacy/ is still 404
 
@@ -137,16 +138,23 @@ def step_text():
 
 
 def step_attach():
+    """Attach build BUILD (exact build number, never "newest") per platform, then read it back."""
     for p in PLATFORMS:
-        r = call("GET", "builds", {"filter[app]": APP, "filter[processingState]": "VALID",
+        r = call("GET", "builds", {"filter[app]": APP, "filter[version]": BUILD,
                                    "filter[preReleaseVersion.version]": VERSION,
-                                   "filter[preReleaseVersion.platform]": p, "sort": "-uploadedDate", "limit": 1})
-        if not r["data"]:
-            print(p, "no VALID build yet"); continue
+                                   "filter[preReleaseVersion.platform]": p, "limit": 5})
+        if len(r["data"]) != 1:
+            print(p, "expected one build", BUILD, "got", [(b["id"], b["attributes"]["processingState"])
+                                                      for b in r["data"]]); continue
         b = r["data"][0]
-        call("PATCH", f"appStoreVersions/{version(p)}/relationships/build",
+        if b["attributes"]["processingState"] != "VALID":
+            print(p, "build", BUILD, b["id"], b["attributes"]["processingState"], "- not attached"); continue
+        vid = version(p)
+        call("PATCH", f"appStoreVersions/{vid}/relationships/build",
              body={"data": {"type": "builds", "id": b["id"]}})
-        print(p, "attached", b["attributes"]["version"])
+        got = call("GET", f"appStoreVersions/{vid}/build")["data"]
+        print(p, "attached", b["id"], "read back", got and (got["id"], got["attributes"]["version"]),
+              "OK" if got and got["id"] == b["id"] else "MISMATCH")
 
 
 def upload(set_id, path):
@@ -190,7 +198,11 @@ def step_gate():
         sid = draft["id"] if draft else call("POST", "reviewSubmissions", body={"data": {
             "type": "reviewSubmissions", "attributes": {"platform": p},
             "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})["data"]["id"]
-        if not call("GET", f"reviewSubmissions/{sid}/items")["data"]:
+        items = call("GET", f"reviewSubmissions/{sid}/items")["data"]
+        if items:
+            states = [i["attributes"]["state"] for i in items]
+            print(p, "draft", sid, "items", states, "(not submitted)"); continue
+        else:
             r = call("POST", "reviewSubmissionItems", ok=False, body={"data": {
                 "type": "reviewSubmissionItems", "relationships": {
                     "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sid}},
