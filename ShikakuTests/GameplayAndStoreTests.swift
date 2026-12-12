@@ -128,6 +128,29 @@ import Testing
         #expect(store.savedGame == nil)
     }
 
+    /// Audit SK1: winning a technique room must not take the Continue game.
+    @Test func aWinClearsContinueOnlyForTheRoomItHolds() {
+        let store = makeStore()
+        let saved = TutorialPuzzles.lesson(for: .onlyFit)
+        let other = TutorialPuzzles.lesson(for: .primeStrip)
+        #expect(saved.puzzle != other.puzzle)
+        store.save(GameSnapshot(
+            puzzle: saved.puzzle, board: saved.startingBoard,
+            elapsedSeconds: 300, sizeRaw: BoardSize.five.rawValue,
+            difficultyRaw: Difficulty.sharp.rawValue, hintsUsed: 0))
+
+        // A technique room, and another free room: Continue stays.
+        store.clearSavedGame(afterWinning: other.puzzle, featuring: .primeStrip)
+        store.clearSavedGame(afterWinning: other.puzzle, featuring: nil)
+        // The saved room itself, won as a technique room: still not this slot's game.
+        store.clearSavedGame(afterWinning: saved.puzzle, featuring: .onlyFit)
+        #expect(store.savedGame?.elapsedSeconds == 300)
+
+        // The saved room won in free play: Continue goes.
+        store.clearSavedGame(afterWinning: saved.puzzle, featuring: nil)
+        #expect(store.savedGame == nil)
+    }
+
     @Test func recordSolveReportsRecordsAndTiesCorrectly() {
         let store = makeStore()
         #expect(store.recordSolve(size: .five, difficulty: .gentle, seconds: 100, hintsUsed: 0))
