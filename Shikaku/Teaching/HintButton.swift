@@ -15,7 +15,6 @@ struct HintButton: View {
     var roomy = false
 
     @Environment(EntitlementStore.self) private var entitlements
-    @Environment(ProgressStore.self) private var progress
     @Environment(MasteryTracker.self) private var mastery
     @Environment(PaywallPresenter.self) private var paywall
 
@@ -53,10 +52,12 @@ struct HintButton: View {
             game.activeHint = engine.escalate(
                 current, for: game, mastery: mastery, policy: policy)
         } else {
-            game.activeHint = engine.hint(
-                for: game, mastery: mastery,
-                showErrors: progress.settings.errorFeedback || policy == .errorsOnly,
-                policy: policy)
+            // A hint always checks for mistakes first, whatever "Show
+            // mistakes" says: that setting only hides the hatching on the
+            // board. The solver reasons from the mats on the board, so with
+            // a wrong mat there it taught false steps and Apply laid wrong
+            // mats (audit SK2, live until 1.3 (13)).
+            game.activeHint = engine.hint(for: game, mastery: mastery, policy: policy)
         }
     }
 }
