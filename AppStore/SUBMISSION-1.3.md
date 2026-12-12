@@ -74,3 +74,21 @@ The four drafts above still hold their version, items READY_FOR_REVIEW; nothing 
 Builds: iOS a0415c64-6042-4b57-b457-b19dfb66e724, Mac 53d6afac-4c03-46fb-93f6-e18b34140e36,
 TV 1db61c8f-a0bd-49ba-83fe-356966c17205, Vision 4211386d-2f53-4b5b-9d3e-0c459ba48e50.
 Still open: the iPad key and VoiceOver Keep/Discard device check, then Kai's "submit Shikaku".
+
+## Build 13 (2026-12-12): SK1, SK2, replaces build 12
+
+Fixes from the 2026-12-10 audit (`studio/research/2026-12-10-audit/ios-hashi-nurikabe-shikaku.md`,
+short follow-up `shikaku-1-3.md`):
+- SK1: winning a technique room no longer clears the Continue game; a win clears the slot only when
+  it holds that room (`ProgressStore.clearSavedGame(afterWinning:featuring:)`). Live since 1.0.
+- SK2: a hint always checks for wrong mats first; "Show mistakes" only hides the hatching. With it
+  off, paid hints reasoned from wrong mats and Apply laid wrong ones.
+
+Tests on build 13: 112 unit tests and 10 UI tests (accessibility audit per screen) pass on the iOS
+18.5 simulator; Mac, tvOS and visionOS build. `release-1.3` and tags `v1.3-b11`..`v1.3-b13` pushed to
+`origin` (justpuzzles/justshikaku) 2026-12-12. Archived and exported on all four with
+`build/archive-1.3-13.sh` (no upload step). Not uploaded, not attached: build 12 is still on the
+four drafts.
+
+To do, needs Kai's go: upload build 13 on all four (`xcrun altool --upload-app` per export, as in
+`archive-1.3-12.sh`), attach it in place of 12 (`stage-1.3.py attach`), re-run the gate, submit.
