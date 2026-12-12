@@ -302,6 +302,15 @@ final class ProgressStore {
         defaults.removeObject(forKey: Key.saveGame)
     }
 
+    /// After a win outside the daily: the Continue slot goes only when it
+    /// holds the room just won. A technique room (`featuring`) never writes
+    /// the slot, and until 1.3 (13) its win cleared whatever was there, so a
+    /// half-finished 10×10 vanished from Continue (audit SK1).
+    func clearSavedGame(afterWinning puzzle: Puzzle, featuring: Technique?) {
+        guard featuring == nil, savedGame?.puzzle == puzzle else { return }
+        clearSavedGame()
+    }
+
     // MARK: - Daily save
 
     /// `hasProgress: false` (a room opened and left without a mat) writes

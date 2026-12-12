@@ -151,7 +151,7 @@ struct GameView: View {
                 progress.awardWeekIfComplete(containing: day)
                 progress.clearDailySave(for: day)
             } else {
-                progress.clearSavedGame()
+                progress.clearSavedGame(afterWinning: game.puzzle, featuring: game.featuring)
                 wasRecord = progress.recordSolve(
                     size: game.size, difficulty: game.difficulty,
                     seconds: game.elapsedSeconds, hintsUsed: game.hintsUsed)
