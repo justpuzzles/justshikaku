@@ -111,6 +111,40 @@ import Testing
         #expect(again.level == .resolution)
     }
 
+    /// Audit SK2: a mat of the right size in the wrong place, asked about the
+    /// way the Hint button asks (no `showErrors` argument, whatever "Show
+    /// mistakes" says). The first rung must name the mistake; teaching from
+    /// it led the solver to wrong mats.
+    @MainActor @Test func aRightSizedWrongMatIsPointedOutWithMistakesHidden() throws {
+        let puzzle = BakedPuzzles.puzzle(size: .seven)
+        var wrong: GridRect?
+        search: for (index, clue) in puzzle.clues.enumerated() {
+            for height in 1...clue.value where clue.value % height == 0 {
+                let width = clue.value / height
+                for row in (clue.cell.row - height + 1)...clue.cell.row {
+                    for col in (clue.cell.col - width + 1)...clue.cell.col {
+                        let rect = GridRect(minRow: row, minCol: col,
+                                            maxRow: row + height - 1, maxCol: col + width - 1)
+                        guard puzzle.inBounds(rect), rect != puzzle.solution[index],
+                              puzzle.clues.filter({ rect.contains($0.cell) }).count == 1
+                        else { continue }
+                        wrong = rect
+                        break search
+                    }
+                }
+            }
+        }
+        let rect = try #require(wrong)
+        let game = ShikakuGame(puzzle: puzzle, size: .seven, difficulty: .gentle)
+        game.dragChanged(anchor: Cell(row: rect.minRow, col: rect.minCol),
+                         current: Cell(row: rect.maxRow, col: rect.maxCol))
+        game.dragEnded()
+        #expect(game.board.placed.contains { $0.rect == rect })
+
+        let hint = HintEngine().hint(for: game, mastery: nil, policy: .full)
+        #expect(hint.isError)
+    }
+
     @MainActor @Test func errorsBeatTeaching() {
         let game = makeGame()
         // A wrong-area mat commits by design (the error tier needs a
