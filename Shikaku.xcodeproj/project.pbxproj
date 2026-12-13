@@ -642,7 +642,7 @@
 			repositoryURL = "https://github.com/justpuzzles/PuzzleKit";
 			requirement = {
 				kind = revision;
-				revision = 39cb7a49bf9f114ee9c821b8e37ffbbc1913724c;
+				revision = f0c3e5afc11edaa3a187d32b99833c7d5075b02c;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

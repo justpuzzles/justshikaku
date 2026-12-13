@@ -239,8 +239,12 @@ final class ProgressStore {
     /// nothing); a missed day of the week finished late keeps its time and
     /// leaves the streak alone.
     @discardableResult
-    func recordDailyCompleted(day: DayKey, seconds: Int) -> DailyOutcome {
-        let outcome = daily.record(day: day, time: TimeInterval(seconds))
+    /// `today` from the app's `TodayClock`. Since PuzzleKit 0.2 a day older
+    /// than yesterday keeps its time but never moves the streak (audit SK3:
+    /// the week strip let a player build a seven-day streak in one sitting).
+    func recordDailyCompleted(day: DayKey, seconds: Int,
+                              today: DayKey = DayKey(date: Date())) -> DailyOutcome {
+        let outcome = daily.record(day: day, time: TimeInterval(seconds), today: today)
         if !outcome.isReplay {
             save(daily, key: Key.daily)
         }

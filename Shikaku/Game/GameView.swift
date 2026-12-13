@@ -147,7 +147,7 @@ struct GameView: View {
             if let day = game.dailyDay {
                 // The daily records into the streak, not the best-time table,
                 // and never owned the save slot.
-                progress.recordDailyCompleted(day: day, seconds: game.elapsedSeconds)
+                progress.recordDailyCompleted(day: day, seconds: game.elapsedSeconds, today: clock.today)
                 progress.awardWeekIfComplete(containing: day)
                 progress.clearDailySave(for: day)
             } else {
