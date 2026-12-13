@@ -351,6 +351,30 @@ import Testing
         #expect(store.mastery.perTechnique[Technique.oneCell.rawValue]?.drilled == 0)
     }
 
+    /// The coach (1.4): no hints, no line; a hint-laid mat names the
+    /// technique its position needed, as the replay would for an unaided one.
+    @Test func coachNamesTheTechniqueTheHintsWereFor() {
+        let lesson = TutorialPuzzles.lesson(for: .primeStrip)
+        let solution = lesson.puzzle.solution
+        func moves(hintedFirst: Bool) -> [ShikakuGame.SolveMove] {
+            solution.indices.map { i in
+                ShikakuGame.SolveMove(clueIndex: i, rect: solution[i], hinted: hintedFirst && i == 0)
+            }
+        }
+        #expect(SolveCoach.suggestion(puzzle: lesson.puzzle, moves: moves(hintedFirst: false)) == nil)
+
+        let graded = SolveGrader.grade(
+            puzzle: lesson.puzzle,
+            moves: solution.indices.map { ShikakuGame.SolveMove(clueIndex: $0, rect: solution[$0], hinted: false) })
+        let suggestion = SolveCoach.suggestion(puzzle: lesson.puzzle, moves: moves(hintedFirst: true))
+        // The first mat, unaided, would have been graded with this technique.
+        if case .deduced(let technique) = graded[0].verdict {
+            #expect(suggestion == SolveCoach.Suggestion(technique: technique, count: 1))
+        } else {
+            #expect(suggestion == nil, "a leap position has no technique to drill")
+        }
+    }
+
     /// The grader: a hint-laid move is "shown", an unaided derivable move is
     /// "deduced", judged against the position it was played in.
     @Test func graderSeparatesShownFromDeduced() {

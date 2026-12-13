@@ -378,6 +378,11 @@ private struct WinOverlay: View {
     @State private var shareImage: Image?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(ProgressStore.self) private var progress
+    @Environment(EntitlementStore.self) private var entitlements
+    @Environment(PaywallPresenter.self) private var paywall
+    /// The technique this room's hints were for, offered as a drill (1.4).
+    @State private var coach: SolveCoach.Suggestion?
+    @State private var drilling: Technique?
 
     var body: some View {
         // At accessibility text sizes the card is taller than a phone: it
@@ -395,6 +400,14 @@ private struct WinOverlay: View {
         // which can land after this appears, and the streak and week seal
         // on the card must be the recorded ones.
         .task(id: game.dailyDay.map(shareText)) { await renderShareImage() }
+        .task {
+            coach = SolveCoach.suggestion(puzzle: game.puzzle, moves: game.history)
+        }
+        .sheet(item: $drilling) { technique in
+            NavigationStack {
+                DrillView(technique: technique)
+            }
+        }
     }
 
     private var card: some View {
@@ -418,6 +431,9 @@ private struct WinOverlay: View {
                 shareButton(day)
             }
             #endif
+            if let coach {
+                coachLine(coach)
+            }
             Spacer(minLength: Layout.s4)
             // Another room is what most players want after a free-play win, so
             // it is the primary button; Done goes back to the menu.
@@ -491,6 +507,30 @@ private struct WinOverlay: View {
     }
 
     #if !os(tvOS)
+    /// "Your hints were for Lone Reacher." and a way to its drill: the
+    /// drill sheet when drills are unlocked, the purchase page otherwise.
+    private func coachLine(_ coach: SolveCoach.Suggestion) -> some View {
+        let name = TechniqueContent.name(for: coach.technique)
+        let line = coach.count == 1 ? "Your hint was for \(name)."
+            : "Your \(coach.count) hints were all for \(name)."
+        return VStack(spacing: Layout.s2) {
+            Text(line)
+                .font(.subheadline)
+                .foregroundStyle(Theme.inkSoft)
+                .multilineTextAlignment(.center)
+            Button("Drill \(name)") {
+                if FeatureGate.areDrillsAvailable(unlocked: entitlements.isUnlocked) {
+                    drilling = coach.technique
+                } else {
+                    paywall.present(.practiceDrills)
+                }
+            }
+            .buttonStyle(QuietButtonStyle())
+            .frame(minHeight: Metrics.minTarget)
+        }
+        .padding(.horizontal, Layout.s6)
+    }
+
     @ViewBuilder
     private func shareButton(_ day: DayKey) -> some View {
         let text = shareText(day)
