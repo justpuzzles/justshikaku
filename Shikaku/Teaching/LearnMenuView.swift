@@ -14,6 +14,7 @@ struct LearnMenuView: View {
     @Environment(EntitlementStore.self) private var entitlements
     @Environment(PaywallPresenter.self) private var paywall
     @Environment(MasteryTracker.self) private var mastery
+    @Environment(ProgressStore.self) private var progress
 
     var body: some View {
         List {
@@ -29,6 +30,35 @@ struct LearnMenuView: View {
                             .foregroundStyle(Theme.inkSoft)
                     }
                 }
+            }
+            // Free, like the rules: where to look, not new rules (1.4).
+            Section {
+                ForEach(StrategyLesson.allCases) { lesson in
+                    NavigationLink {
+                        StrategyLessonView(lesson: lesson)
+                    } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(lesson.title)
+                                    .foregroundStyle(Theme.ink)
+                                Text(lesson.oneLine)
+                                    .font(.subheadline)
+                                    .foregroundStyle(Theme.inkSoft)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer()
+                            if progress.strategyLessonsDone.contains(lesson.rawValue) {
+                                Image(systemName: "checkmark")
+                                    .foregroundStyle(Theme.heri)
+                                    .accessibilityLabel("Done")
+                            }
+                        }
+                    }
+                }
+            } header: {
+                Text("Reading the room")
+            } footer: {
+                Text("Where to look on a board. Free.")
             }
             Section("Ways to play") {
                 ForEach(ModeGuide.listed) { mode in

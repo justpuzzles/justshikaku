@@ -45,6 +45,8 @@ struct ContentView: View {
             LearnMenuView()
         case .lesson(let technique):
             LessonView(technique: technique)
+        case .strategy(let lesson):
+            StrategyLessonView(lesson: lesson)
         case .daily(let day):
             DailyHostView(day: day)
         case .dailyArchive:
