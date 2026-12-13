@@ -63,7 +63,10 @@ struct GameView: View {
                               // No side margin on a phone: the wood band runs to
                               // the screen edges, so the room is the full width.
                               margin: roomy ? Layout.s6 : 0,
-                              stackMax: roomy ? 760 : .infinity) {
+                              stackMax: roomy ? 760 : .infinity,
+                              // At accessibility sizes the hint scrolls
+                              // under a board that stays big enough to use.
+                              boardFloorShare: typeSize.isAccessibilitySize ? 0.7 : 0) {
                     header.duoRole(.header)
                     RoomBoard(game: game).duoRole(.board)
                     // Docked directly above the controls rather than floating
