@@ -31,7 +31,7 @@ sys.argv = _argv
 
 APP = "6801529551"
 VERSION = "1.3"
-BUILD = "12"
+BUILD = "13"
 PLATFORMS = {"IOS": "ios", "MAC_OS": "mac", "TV_OS": "tv", "VISION_OS": "vision"}
 URL = "https://kaikunze.de/justshikaku/"   # justpuzzles.app/shikaku/privacy/ is still 404
 
