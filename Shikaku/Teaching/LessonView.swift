@@ -33,18 +33,14 @@ struct LessonView: View {
     var body: some View {
         ZStack {
             Theme.floor.ignoresSafeArea()
-            VStack(spacing: Layout.s4) {
-                Text(TechniqueContent.name(for: technique))
-                    .font(Theme.heading)
-                    .foregroundStyle(Theme.ink)
+            LessonColumn(title: TechniqueContent.name(for: technique)) {
                 RoomBoard(game: game, interactive: phase == .play)
                     .allowsHitTesting(phase == .play)
+            } prompt: {
                 prompt
-                Spacer(minLength: Layout.s2)
+            } controls: {
                 controls
             }
-            .padding(.vertical, Layout.s4)
-            .boardColumn()
         }
         .navigationTitle("Lesson")
         .inlineNavigationTitle()
@@ -158,26 +154,22 @@ struct RulesTutorialView: View {
     var body: some View {
         ZStack {
             Theme.floor.ignoresSafeArea()
-            VStack(spacing: Layout.s4) {
-                Text("The rules")
-                    .font(Theme.heading)
-                    .foregroundStyle(Theme.ink)
+            LessonColumn(title: "The rules") {
                 RoomBoard(game: game)
+            } prompt: {
                 AnnotationRail {
                     Text(promptText)
                         .font(.subheadline)
                         .foregroundStyle(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer(minLength: Layout.s2)
+            } controls: {
                 if game.didWin {
                     Button("I'm ready") { dismiss() }
                         .buttonStyle(PrimaryButtonStyle())
                         .padding(.horizontal, Layout.s6)
                 }
             }
-            .padding(.vertical, Layout.s4)
-            .boardColumn()
         }
         .navigationTitle("Learn")
         .inlineNavigationTitle()
@@ -208,5 +200,58 @@ struct RulesTutorialView: View {
         }
         return "One number left. Drag the 6 over everything that remains."
         #endif
+    }
+}
+
+// MARK: - Column
+
+/// A lesson screen: title, board, the explanation, and the button at the
+/// bottom. At accessibility text sizes the explanation is taller than the
+/// screen and used to squeeze the board to a thumbnail; there the board
+/// keeps 85% of the width, the column scrolls and the button stays pinned.
+struct LessonColumn<Board: View, Prompt: View, Controls: View>: View {
+    let title: String
+    @ViewBuilder var board: Board
+    @ViewBuilder var prompt: Prompt
+    @ViewBuilder var controls: Controls
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            ScrollView {
+                VStack(spacing: Layout.s4) {
+                    heading
+                    board
+                        .aspectRatio(1, contentMode: .fit)
+                        .containerRelativeFrame(.horizontal) { width, _ in width * 0.85 }
+                    prompt
+                }
+                .padding(.vertical, Layout.s4)
+                .boardColumn()
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                controls
+                    .padding(.vertical, Layout.s3)
+                    .frame(maxWidth: .infinity)
+                    .background(Theme.floor)
+            }
+        } else {
+            VStack(spacing: Layout.s4) {
+                heading
+                board
+                prompt
+                Spacer(minLength: Layout.s2)
+                controls
+            }
+            .padding(.vertical, Layout.s4)
+            .boardColumn()
+        }
+    }
+
+    private var heading: some View {
+        Text(title)
+            .font(Theme.heading)
+            .foregroundStyle(Theme.ink)
     }
 }

@@ -46,6 +46,11 @@ nonisolated struct DuoGameLayout: SwiftUI.Layout {
     var margin: CGFloat = 16
     /// The widest a stacked screen's content runs (an iPad in portrait).
     var stackMax: CGFloat = .infinity
+    /// In a stack, the share of the board's widest side it keeps whatever
+    /// the panel asks for; the panel gets the rest and scrolls. 0 lets a
+    /// tall panel shrink the board without limit, which at accessibility
+    /// text sizes left a 7×7 room about 90 pt wide under a hint.
+    var boardFloorShare: CGFloat = 0
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: LayoutSubviews, cache: inout ()) -> CGSize {
         proposal.replacingUnspecifiedDimensions()
@@ -79,7 +84,7 @@ nonisolated struct DuoGameLayout: SwiftUI.Layout {
         let header = height(of: .header, width: width, subviews)
         let controls = height(of: .controls, width: width, subviews)
         let session = height(of: .session, width: width, subviews)
-        let panel = height(of: .panel, width: width, subviews)
+        var panel = height(of: .panel, width: width, subviews)
 
         var y = b.minY
         place(.header, at: CGPoint(x: b.minX, y: y), width: width, height: header, subviews)
@@ -89,6 +94,10 @@ nonisolated struct DuoGameLayout: SwiftUI.Layout {
         if controls > 0 { bottom -= controls + spacing }
         place(.session, at: CGPoint(x: b.minX, y: bottom - session), width: width, height: session, subviews)
         if session > 0 { bottom -= session + spacing }
+        if boardFloorShare > 0, panel > 0 {
+            let floor = min(width - 2 * margin, boardCap) * boardFloorShare
+            panel = min(panel, max(0, bottom - y - floor - spacing))
+        }
         let panelTop = bottom - panel
         place(.panel, at: CGPoint(x: b.minX, y: panelTop), width: width, height: panel, subviews)
 

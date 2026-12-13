@@ -76,36 +76,11 @@ struct HintBanner: View {
 
     var body: some View {
         if let hint = game.activeHint {
-            AnnotationRail(marked: true) {
-                HStack(alignment: .firstTextBaseline, spacing: Layout.s3) {
-                    Text(hint.text)
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    if hint.level == .resolution && (hint.step?.placement != nil
-                        || hint.isError || !(hint.step?.eliminations.isEmpty ?? true)) {
-                        Button("Apply") {
-                            engine.apply(hint, to: game)
-                            game.activeHint = nil
-                        }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.heri)
-                        .frame(minWidth: Metrics.minTarget, minHeight: Metrics.minTarget)
-                        .contentShape(Rectangle())
-                        .bareButton()
-                    }
-                    Button {
-                        game.activeHint = nil
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Theme.inkSoft)
-                            .frame(minWidth: Metrics.minTarget, minHeight: Metrics.minTarget)
-                    }
-                    .bareButton()
-                    .accessibilityLabel("Dismiss hint")
-                }
+            // Scrolls when the layout gives it less height than it needs (a
+            // long hint at accessibility sizes keeps the board usable).
+            ViewThatFits(in: .vertical) {
+                rail(hint)
+                ScrollView { rail(hint) }
             }
             // Under Reduce Motion the banner fades instead of sliding up.
             .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
@@ -113,6 +88,40 @@ struct HintBanner: View {
             // ("the marked cell") can't be seen; re-spoken on every rung.
             .onAppear { announce(hint) }
             .onChange(of: hint) { _, now in announce(now) }
+        }
+    }
+
+    private func rail(_ hint: Hint) -> some View {
+        AnnotationRail(marked: true) {
+            HStack(alignment: .firstTextBaseline, spacing: Layout.s3) {
+                Text(hint.text)
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if hint.level == .resolution && (hint.step?.placement != nil
+                    || hint.isError || !(hint.step?.eliminations.isEmpty ?? true)) {
+                    Button("Apply") {
+                        engine.apply(hint, to: game)
+                        game.activeHint = nil
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.heri)
+                    .frame(minWidth: Metrics.minTarget, minHeight: Metrics.minTarget)
+                    .contentShape(Rectangle())
+                    .bareButton()
+                }
+                Button {
+                    game.activeHint = nil
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Theme.inkSoft)
+                        .frame(minWidth: Metrics.minTarget, minHeight: Metrics.minTarget)
+                }
+                .bareButton()
+                .accessibilityLabel("Dismiss hint")
+            }
         }
     }
 }
