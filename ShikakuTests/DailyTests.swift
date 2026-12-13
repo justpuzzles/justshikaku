@@ -84,7 +84,8 @@ import Testing
         let store = ProgressStore(userDefaults: defaults)
         #expect(store.dailyTime(DayKey(year: 2026, month: 11, day: 9)) == 95)
         #expect(store.displayStreak(today: DayKey(year: 2026, month: 11, day: 10)) == 3)
-        store.recordDailyCompleted(day: DayKey(year: 2026, month: 11, day: 10), seconds: 61)
+        store.recordDailyCompleted(day: DayKey(year: 2026, month: 11, day: 10), seconds: 61,
+                                    today: DayKey(year: 2026, month: 11, day: 10))
 
         struct OldRecord: Decodable {
             var lastCompleted: DayKey?
@@ -222,29 +223,30 @@ import Testing
         let store = freshStore()
         let d1 = DayKey(year: 2026, month: 8, day: 29)
         let d2 = DayKey(year: 2026, month: 8, day: 30)
-        store.recordDailyCompleted(day: d1, seconds: 100)
-        store.recordDailyCompleted(day: d2, seconds: 90)
+        store.recordDailyCompleted(day: d1, seconds: 100, today: d1)
+        store.recordDailyCompleted(day: d2, seconds: 90, today: d2)
         #expect(store.displayStreak(today: d2) == 2)
         #expect(store.daily.bestStreak == 2)
     }
 
     @Test func aGapResetsTheDisplayedStreakWithoutErasingBest() {
         let store = freshStore()
-        store.recordDailyCompleted(day: DayKey(year: 2026, month: 8, day: 25), seconds: 100)
-        store.recordDailyCompleted(day: DayKey(year: 2026, month: 8, day: 26), seconds: 100)
+        let d25 = DayKey(year: 2026, month: 8, day: 25), d26 = DayKey(year: 2026, month: 8, day: 26)
+        store.recordDailyCompleted(day: d25, seconds: 100, today: d25)
+        store.recordDailyCompleted(day: d26, seconds: 100, today: d26)
         // Two days missed.
         let today = DayKey(year: 2026, month: 8, day: 29)
         #expect(store.displayStreak(today: today) == 0)
         #expect(store.daily.bestStreak == 2)
-        store.recordDailyCompleted(day: today, seconds: 80)
+        store.recordDailyCompleted(day: today, seconds: 80, today: today)
         #expect(store.displayStreak(today: today) == 1)
     }
 
     @Test func recordingIsIdempotentPerDay() {
         let store = freshStore()
         let day = DayKey(year: 2026, month: 8, day: 30)
-        store.recordDailyCompleted(day: day, seconds: 100)
-        store.recordDailyCompleted(day: day, seconds: 50)
+        store.recordDailyCompleted(day: day, seconds: 100, today: day)
+        store.recordDailyCompleted(day: day, seconds: 50, today: day)
         #expect(store.dailyTime(day) == 100)
         #expect(store.daily.currentStreak == 1)
     }
@@ -254,8 +256,8 @@ import Testing
     @Test func replayingAnOlderDayCannotRewindTheChain() {
         let store = freshStore()
         let today = DayKey(year: 2026, month: 8, day: 30)
-        store.recordDailyCompleted(day: today, seconds: 100)
-        store.recordDailyCompleted(day: DayKey(year: 2026, month: 8, day: 20), seconds: 100)
+        store.recordDailyCompleted(day: today, seconds: 100, today: today)
+        store.recordDailyCompleted(day: DayKey(year: 2026, month: 8, day: 20), seconds: 100, today: today)
         #expect(store.daily.lastCompleted == today)
     }
 
@@ -267,14 +269,33 @@ import Testing
         let wednesday = DayKey(year: 2026, month: 8, day: 26)
         let thursday = DayKey(year: 2026, month: 8, day: 27)
         let tuesday = DayKey(year: 2026, month: 8, day: 25)
-        store.recordDailyCompleted(day: wednesday, seconds: 100)
-        store.recordDailyCompleted(day: thursday, seconds: 100)
-        store.recordDailyCompleted(day: tuesday, seconds: 90)
+        store.recordDailyCompleted(day: wednesday, seconds: 100, today: wednesday)
+        store.recordDailyCompleted(day: thursday, seconds: 100, today: thursday)
+        store.recordDailyCompleted(day: tuesday, seconds: 90, today: thursday)
         #expect(store.daily.lastCompleted == thursday)
         #expect(store.daily.currentStreak == 2)
         #expect(store.daily.bestStreak == 2)
         #expect(store.dailyTime(tuesday) == 90)
         #expect(store.displayStreak(today: DayKey(year: 2026, month: 8, day: 28)) == 2)
+    }
+
+    /// Audit SK3: on a Sunday the free week strip opens Monday to Saturday.
+    /// Solving them in order used to build a seven-day streak in one sitting.
+    /// Since PuzzleKit 0.2 a day older than yesterday keeps its time only.
+    @Test func backFillingTheWeekBuildsNoStreak() {
+        let store = freshStore()
+        let sunday = DayKey(year: 2026, month: 12, day: 13)
+        var day = DayKey(year: 2026, month: 12, day: 7)
+        while day < sunday.previous() {
+            store.recordDailyCompleted(day: day, seconds: 60, today: sunday)
+            day = day.next()
+        }
+        #expect(store.displayStreak(today: sunday) == 0)
+        #expect(store.dailyTime(DayKey(year: 2026, month: 12, day: 7)) == 60, "the time is kept")
+        // Yesterday and today are on time and count.
+        store.recordDailyCompleted(day: sunday.previous(), seconds: 60, today: sunday)
+        store.recordDailyCompleted(day: sunday, seconds: 60, today: sunday)
+        #expect(store.displayStreak(today: sunday) == 2)
     }
 }
 
