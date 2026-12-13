@@ -79,6 +79,8 @@ final class ProgressStore {
         static let lastSolve = "shikaku.lastSolve.v1"
         static let climb = "shikaku.climb.v1"
         static let weeks = "shikaku.weeks.v1"
+        /// 1.4: finished "Reading the room" lessons, by raw value.
+        static let strategy = "shikaku.strategy.v1"
     }
 
     /// The size/difficulty the player last started a game with, so the pickers
@@ -156,6 +158,8 @@ final class ProgressStore {
     /// ISO-week keys ("2026-W35") for every calendar week whose seven
     /// dailies were all finished.
     private(set) var weeklySeals: [String] = []
+    /// "Reading the room" lessons finished (1.4).
+    private(set) var strategyLessonsDone: Set<Int> = []
     var settings = Settings() {
         didSet { save(settings, key: Key.settings) }
     }
@@ -180,6 +184,12 @@ final class ProgressStore {
         lastSolve = load(LastSolve.self, key: Key.lastSolve)
         climbBest = load(Int.self, key: Key.climb) ?? 0
         weeklySeals = load([String].self, key: Key.weeks) ?? []
+        strategyLessonsDone = load(Set<Int>.self, key: Key.strategy) ?? []
+    }
+
+    func recordStrategyLesson(_ lesson: StrategyLesson) {
+        guard strategyLessonsDone.insert(lesson.rawValue).inserted else { return }
+        save(strategyLessonsDone, key: Key.strategy)
     }
 
     func recordClimb(rooms: Int) {

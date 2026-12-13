@@ -6,7 +6,7 @@ import SwiftUI
 /// `duo` is a 10×10 with a room being drawn, for the iPhone Duo's inner display.
 /// Debug builds only, like the unlock flag (`ReleaseBuildTests`).
 enum ScreenshotScene: String, CaseIterable {
-    case home, game, hint, lesson, win, duo, trial, archive
+    case home, game, hint, lesson, win, duo, trial, archive, learn, strategy
 
     static var current: ScreenshotScene? {
         let args = ProcessInfo.processInfo.arguments
@@ -20,6 +20,8 @@ enum ScreenshotScene: String, CaseIterable {
         case .home: []
         case .game, .hint, .win, .trial: [.play(size: .seven, difficulty: .steady)]
         case .archive: [.dailyArchive]
+        case .learn: [.learn]
+        case .strategy: [.learn, .strategy(.shapes)]
         case .duo: [.play(size: .ten, difficulty: .steady)]
         // The second technique: its lesson draws a real argument.
         case .lesson: [.lesson(Technique.allCases[min(1, Technique.allCases.count - 1)])]

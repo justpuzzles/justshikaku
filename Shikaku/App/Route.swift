@@ -15,6 +15,8 @@ nonisolated enum Route: Hashable {
     case learn
     /// Straight into one technique's lesson — the seal path's fast door.
     case lesson(Technique)
+    /// A "Reading the room" lesson (1.4).
+    case strategy(StrategyLesson)
     /// Today's room.
     case daily(DayKey)
     /// Every past daily (1.3).
