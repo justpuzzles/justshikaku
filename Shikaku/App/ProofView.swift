@@ -63,6 +63,36 @@ nonisolated enum SolveGrader {
     }
 }
 
+/// The coach line on the win card (1.4): which technique the player needed
+/// a hint for most in this room, so the card can offer its drill. A hinted
+/// mat is judged like the replay judges an unaided one: the hardest link in
+/// the chain the solver needs from the board as it stood.
+nonisolated enum SolveCoach {
+    struct Suggestion: Equatable, Sendable {
+        let technique: Technique
+        /// Hinted mats that needed it.
+        let count: Int
+    }
+
+    /// Nil when no hint laid a mat or the solver finds no chain for any.
+    /// Ties go to the harder technique (higher weight).
+    static func suggestion(puzzle: Puzzle, moves: [ShikakuGame.SolveMove]) -> Suggestion? {
+        var tally: [Technique: Int] = [:]
+        for (index, move) in moves.enumerated() where move.hinted {
+            let prior = BoardState(
+                placed: moves[0..<index].map { PlacedRect(rect: $0.rect, clueIndex: $0.clueIndex) },
+                claims: [:])
+            let state = SolverState(puzzle: puzzle, board: prior)
+            guard let chain = LogicalSolver.chain(toPlace: move.clueIndex, puzzle: puzzle, state: state),
+                  let hardest = chain.max(by: { $0.weight < $1.weight }) else { continue }
+            tally[hardest, default: 0] += 1
+        }
+        guard let best = tally.max(by: { ($0.value, $0.key.weight) < ($1.value, $1.key.weight) })
+        else { return nil }
+        return Suggestion(technique: best.key, count: best.value)
+    }
+}
+
 /// The Home card. Appears once a finished room exists.
 struct ProofCard: View {
     @Binding var path: [Route]
