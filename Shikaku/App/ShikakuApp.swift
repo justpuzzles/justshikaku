@@ -14,6 +14,8 @@ struct ShikakuApp: App {
     @State private var mastery: MasteryTracker
     /// Today's day key for every screen, kept current across midnight.
     @State private var clock = TodayClock()
+    /// iCloud progress sync, opt-in in Settings (1.4).
+    @State private var sync: CloudSync
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -33,6 +35,7 @@ struct ShikakuApp: App {
         _paywall = State(initialValue: PaywallPresenter())
         _cache = State(initialValue: PuzzleCache())
         _mastery = State(initialValue: MasteryTracker(store: progress))
+        _sync = State(initialValue: CloudSync(store: progress))
         Haptics.enabled = progress.settings.hapticsEnabled
         ReviewPrompt.registerLaunch()
     }
@@ -57,6 +60,10 @@ struct ShikakuApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                // Turning sync on merges this device with iCloud at once.
+                .onChange(of: progress.settings.iCloudSync) { _, on in
+                    if on == true { sync.pull() }
+                }
                 .environment(progress)
                 .environment(entitlements)
                 .environment(paywall)
@@ -91,7 +98,12 @@ struct ShikakuApp: App {
         // No day-change notification reaches a suspended app, so a phone
         // unlocked the next morning would still be on yesterday.
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { clock.refresh() }
+            if phase == .active {
+                clock.refresh()
+                sync.pull()
+            } else if phase == .background {
+                sync.push()
+            }
         }
     }
 }

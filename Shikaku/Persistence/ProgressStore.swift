@@ -106,6 +106,9 @@ final class ProgressStore {
         /// rectangles are allowed to commit at all because the free hint tier
         /// needs errors to exist — see docs/MONETIZATION.md.
         var errorFeedback = true
+        /// 1.4: progress through iCloud, opt-in. Optional so older settings
+        /// still decode; nil means off.
+        var iCloudSync: Bool? = nil
     }
 
     /// One (size, difficulty) slot. Raw values rather than the enums for the
@@ -185,6 +188,44 @@ final class ProgressStore {
         climbBest = load(Int.self, key: Key.climb) ?? 0
         weeklySeals = load([String].self, key: Key.weeks) ?? []
         strategyLessonsDone = load(Set<Int>.self, key: Key.strategy) ?? []
+    }
+
+    // MARK: - iCloud sync (1.4)
+
+    /// What this device would send.
+    var syncPayload: SyncPayload {
+        SyncPayload(
+            daily: daily,
+            bestTimes: Dictionary(uniqueKeysWithValues: bestTimes.map {
+                ("\($0.key.sizeRaw)-\($0.key.difficultyRaw)", $0.value)
+            }),
+            mastery: mastery,
+            weeklySeals: weeklySeals.sorted(),
+            climbBest: climbBest,
+            strategyDone: strategyLessonsDone.sorted())
+    }
+
+    /// Merges what another device sent; saves and reports what changed here.
+    @discardableResult
+    func absorb(_ remote: SyncPayload) -> Bool {
+        let local = syncPayload
+        let merged = SyncPayload.merged(local, remote)
+        guard merged != local else { return false }
+        if merged.daily != daily { daily = merged.daily; save(daily, key: Key.daily) }
+        var times: [SolveKey: Int] = [:]
+        for (key, seconds) in merged.bestTimes {
+            let parts = key.split(separator: "-").compactMap { Int($0) }
+            guard parts.count == 2, let size = BoardSize(rawValue: parts[0]),
+                  let difficulty = Difficulty(rawValue: parts[1]) else { continue }
+            times[SolveKey(size: size, difficulty: difficulty)] = seconds
+        }
+        if times != bestTimes { bestTimes = times; save(bestTimes, key: Key.bestTimes) }
+        if merged.mastery != mastery { mastery = merged.mastery; save(mastery, key: Key.mastery) }
+        if merged.weeklySeals != weeklySeals { weeklySeals = merged.weeklySeals; save(weeklySeals, key: Key.weeks) }
+        if merged.climbBest != climbBest { climbBest = merged.climbBest; save(climbBest, key: Key.climb) }
+        let done = Set(merged.strategyDone)
+        if done != strategyLessonsDone { strategyLessonsDone = done; save(done, key: Key.strategy) }
+        return true
     }
 
     func recordStrategyLesson(_ lesson: StrategyLesson) {
