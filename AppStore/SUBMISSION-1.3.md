@@ -92,3 +92,7 @@ four drafts.
 
 To do, needs Kai's go: upload build 13 on all four (`xcrun altool --upload-app` per export, as in
 `archive-1.3-12.sh`), attach it in place of 12 (`stage-1.3.py attach`), re-run the gate, submit.
+
+**Submitted 2026-12-13** (Kai's go): build 13 uploaded on all four (VALID), attached in place of 12 and
+read back, gate passed, all four review submissions submitted: iOS, Mac, TV and Vision 1.3 (13)
+WAITING_FOR_REVIEW, release after approval. Upload script `build/upload-1.3-13.sh` (gitignored).
