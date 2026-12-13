@@ -506,7 +506,6 @@ private struct WinOverlay: View {
                         streak: sharedStreak(day), weekSealed: weekSealed(day))
     }
 
-    #if !os(tvOS)
     /// "Your hints were for Lone Reacher." and a way to its drill: the
     /// drill sheet when drills are unlocked, the purchase page otherwise.
     private func coachLine(_ coach: SolveCoach.Suggestion) -> some View {
@@ -531,6 +530,7 @@ private struct WinOverlay: View {
         .padding(.horizontal, Layout.s6)
     }
 
+    #if !os(tvOS)
     @ViewBuilder
     private func shareButton(_ day: DayKey) -> some View {
         let text = shareText(day)

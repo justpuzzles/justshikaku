@@ -73,6 +73,13 @@ at risk, 🟡 friction, 🟢 polish.
   simulator screenshot; the test excuses only elements running past the
   window's bottom edge.
 
+- **Accepted (1.4): the hint text at accessibility sizes.** From AX1 up the hint
+  banner scrolls under a board that keeps 70% of the width (`DuoGameLayout`
+  `boardFloorShare`); before 1.4 the hint took the height and left a 7×7 room
+  about 90 pt wide. The audit reports the scrolled text as "Dynamic Type partially
+  unsupported"; it is full size and scrolls (AX5 screenshots, 2026-12-13).
+  Lessons use the same pattern (`LessonColumn`). `testHint` excuses this one case.
+
 ### Accepted, with reasons
 
 - **The wordmark** ("Just Shikaku") and the **kanji seals** (学 段 今 済 週)
