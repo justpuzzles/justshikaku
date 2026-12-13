@@ -24,6 +24,11 @@ struct SettingsView: View {
                 Toggle("Show mistakes", isOn: errorFeedbackBinding)
             }
             Section {
+                Toggle("Sync with iCloud", isOn: iCloudBinding)
+            } footer: {
+                Text("Daily times and streak, best times, the mastery path and seals, kept the same on every device signed in to your Apple Account. Apple carries them; nothing reaches the developer.")
+            }
+            Section {
                 NavigationLink { ModeGuideList() } label: {
                     Text("Ways to play")
                 }
@@ -133,6 +138,12 @@ struct SettingsView: View {
                 // setting ends up doing nothing.
                 Haptics.enabled = newValue
             })
+    }
+
+    private var iCloudBinding: Binding<Bool> {
+        Binding(
+            get: { progress.settings.iCloudSync == true },
+            set: { newValue in progress.settings.iCloudSync = newValue })
     }
 
     private var errorFeedbackBinding: Binding<Bool> {

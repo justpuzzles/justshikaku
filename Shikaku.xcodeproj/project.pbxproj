@@ -445,6 +445,7 @@
 				"ASSETCATALOG_COMPILER_APPICON_NAME[sdk=appletvsimulator*]" = TVAppIcon;
 				"ASSETCATALOG_COMPILER_APPICON_NAME[sdk=xros*]" = VisionAppIcon;
 				"ASSETCATALOG_COMPILER_APPICON_NAME[sdk=xrsimulator*]" = VisionAppIcon;
+				CODE_SIGN_ENTITLEMENTS = Shikaku.entitlements;
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Shikaku-macOS.entitlements";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
@@ -493,6 +494,7 @@
 				"ASSETCATALOG_COMPILER_APPICON_NAME[sdk=appletvsimulator*]" = TVAppIcon;
 				"ASSETCATALOG_COMPILER_APPICON_NAME[sdk=xros*]" = VisionAppIcon;
 				"ASSETCATALOG_COMPILER_APPICON_NAME[sdk=xrsimulator*]" = VisionAppIcon;
+				CODE_SIGN_ENTITLEMENTS = Shikaku.entitlements;
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Shikaku-macOS.entitlements";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
