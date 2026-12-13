@@ -59,6 +59,19 @@ iPhone and iPad puzzle game (iOS 18.5+; Mac, Apple TV and Vision Pro on branch `
   `FeatureGate.isDailyArchiveAvailable`. `ReviewPrompt` after the win card (not on tvOS).
   Debug scenes `trial`, `archive`.
 
+- **1.4 (branch `release-1.4`, 2026-12-13).** PuzzleKit pinned to 0.2 (f0c3e5a): `DailyRecord.record`
+  gets `today` from `TodayClock`, so a daily older than yesterday keeps its time but never moves the
+  streak (audit SK3); the kit's `TrialSession` replaces `Engine/TrialSession.swift` (`mats(notIn:)` is in
+  `Engine/BoardState+Trial.swift`). "Reading the room" (`Teaching/StrategyLessons.swift`,
+  `StrategyLessonView`): five free lessons on generated 5×5 boards, every count in their text pinned by
+  `StrategyLessonTests`; change a board only with the harness that found it (recorded in each case's
+  comment) and re-run the tests. Coach line on the win card (`SolveCoach` in `App/ProofView.swift`;
+  drill sheet, paid). iCloud sync, opt-in (`Persistence/CloudSync.swift`, `SyncPayload` merge per
+  field; `Settings.iCloudSync` is optional so older settings decode; entitlement
+  `com.apple.developer.ubiquity-kvstore-identifier` in `Shikaku.entitlements` and the macOS file).
+  At accessibility sizes the board keeps 70% of the width under a hint (`boardFloorShare`) and lessons
+  scroll (`LessonColumn`). `Tools/AdvancedCheck` measures candidate advanced techniques.
+
 ## Build & test
 
 ```bash
